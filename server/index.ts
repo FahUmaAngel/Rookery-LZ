@@ -18,7 +18,9 @@ app
     .get('/api/airbases', async () => {
         const bases = await prisma.airbase.findMany({
             include: {
-                aircraftAtBase: true,
+                aircraftAtBase: {
+                    include: { components: true }
+                },
                 aircraftTarget: true,
                 incidents: true,
             },
@@ -37,7 +39,9 @@ app
         const base = await prisma.airbase.findUnique({
             where: { id },
             include: {
-                aircraftAtBase: true,
+                aircraftAtBase: {
+                    include: { components: true }
+                },
                 aircraftTarget: true,
                 incidents: true,
                 warehouse: true,
@@ -57,7 +61,9 @@ app
         };
     })
     .get('/api/aircraft', async () => {
-        return await prisma.aircraft.findMany();
+        return await prisma.aircraft.findMany({
+            include: { components: true },
+        });
     })
     .get('/api/incidents', async () => {
         return await prisma.incident.findMany({

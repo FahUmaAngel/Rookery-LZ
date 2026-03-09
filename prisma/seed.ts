@@ -41,7 +41,16 @@ async function main() {
                 currentBaseId: ac.currentBaseId,
                 targetBaseId: ac.targetBaseId || null,
                 flightHours: ac.flightHours,
+                operationalHourLimit: ac.operationalHourLimit,
                 maintenanceEta: ac.maintenanceETA ? new Date(ac.maintenanceETA) : null,
+                components: {
+                    create: ac.components.map(comp => ({
+                        id: comp.id,
+                        name: comp.name,
+                        flightHours: comp.flightHours,
+                        operationalHourLimit: comp.operationalHourLimit,
+                    })),
+                },
             },
         });
     }
