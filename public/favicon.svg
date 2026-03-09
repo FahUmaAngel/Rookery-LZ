@@ -1,0 +1,14 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="16" cy="16" r="16" fill="#2563eb"/>
+  
+  <!-- R letter stylized as a rook/chess piece -->
+  <path d="M8 8H12V10H10V12H12V14H10V18H8V14H6V12H8V10H6V8H8Z" fill="white"/>
+  
+  <!-- LZ letters -->
+  <text x="17" y="20" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="white">LZ</text>
+  
+  <!-- Decorative elements -->
+  <circle cx="24" cy="8" r="2" fill="white" opacity="0.8"/>
+  <circle cx="8" cy="24" r="1.5" fill="white" opacity="0.6"/>
+</svg>
