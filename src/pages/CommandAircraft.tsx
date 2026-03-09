@@ -1,12 +1,10 @@
 import { Navbar } from "@/components/Navbar";
 import { AircraftCard } from "@/components/AircraftCard";
 import { AircraftDetailDialog } from "@/components/AircraftDetailDialog";
-import { aircraft, type Aircraft } from "@/data/mockData";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type { Aircraft } from "@/data/mockData";
-
 const navItems = [
   { label: "Overview", path: "/command" },
   { label: "Bases", path: "/command/bases" },
@@ -20,13 +18,38 @@ type FilterType = "all" | "operational" | "maintenance" | "in-transit" | "ground
 export default function CommandAircraft() {
   const [filter, setFilter] = useState<FilterType>("all");
   const [selectedAircraft, setSelectedAircraft] = useState<Aircraft | null>(null);
+  const [aircraftData, setAircraftData] = useState<Aircraft[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.getAircraft().then(data => {
-      setAircraftData(data);
-      setLoading(false);
-    });
+    api.getAircraft()
+      .then(data => {
+        setAircraftData(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Failed to fetch tactical data:", err);
+        setError("COMMAND UPLINK FAILED. PLEASE ENSURE BACKEND SERVER IS RUNNING ON PORT 3002.");
+        setLoading(false);
+      });
   }, []);
+
+  if (loading) return <div className="p-6 font-mono text-muted-foreground animate-pulse tracking-widest">ESTABLISHING COMMAND UPLINK...</div>;
+  if (error) return (
+    <div className="flex flex-1 items-center justify-center bg-background tactical-grid p-6 h-screen">
+      <div className="rounded-lg border border-tactical-red/50 bg-tactical-red/10 p-8 max-w-md text-center">
+        <h2 className="font-mono text-tactical-red font-bold text-xl mb-4 tracking-widest">CRITICAL ERROR</h2>
+        <p className="font-mono text-foreground text-sm mb-6">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-6 py-2 rounded border border-tactical-red/30 bg-tactical-red/20 font-mono text-xs text-tactical-red hover:bg-tactical-red/30 transition-all font-bold tracking-widest"
+        >
+          RETRY CONNECTION
+        </button>
+      </div>
+    </div>
+  );
 
   const filtered = filter === "all" ? aircraftData : aircraftData.filter((a) => a.status === filter);
   const filters: { key: FilterType; label: string }[] = [

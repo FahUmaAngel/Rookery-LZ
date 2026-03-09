@@ -36,8 +36,19 @@ model Aircraft {
   targetBaseId   String?
   targetBase     Airbase?        @relation("TargetBase", fields: [targetBaseId], references: [id])
   flightHours    Float           @default(0)
+  operationalHourLimit Float     @default(4000)
   maintenanceEta DateTime?
   scheduleEvents ScheduleEvent[]
+  components     AircraftComponent[]
+}
+
+model AircraftComponent {
+  id                   String   @id
+  aircraftId           String
+  aircraft             Aircraft @relation(fields: [aircraftId], references: [id])
+  name                 String
+  flightHours          Float    @default(0)
+  operationalHourLimit Float    @default(4000)
 }
 
 model Incident {
