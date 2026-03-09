@@ -19,6 +19,13 @@ export interface Airbase {
   fuelLevel: number; // percentage
 }
 
+export interface AircraftComponent {
+  id: string;
+  name: string;
+  flightHours: number;
+  operationalHourLimit: number;
+}
+
 export interface Aircraft {
   id: string;
   type: string;
@@ -29,6 +36,8 @@ export interface Aircraft {
   targetBaseId?: string;
   maintenanceETA?: string;
   flightHours: number;
+  operationalHourLimit: number;
+  components: AircraftComponent[];
 }
 
 export interface Incident {
@@ -158,20 +167,146 @@ export const airbases: Airbase[] = [
 ];
 
 export const aircraft: Aircraft[] = [
-  { id: "ac-1", type: "JAS 39C Gripen", designation: "39-1", role: "Fighter", status: "operational", currentBaseId: "hb-1", flightHours: 2340 },
-  { id: "ac-2", type: "JAS 39C Gripen", designation: "39-2", role: "Fighter", status: "operational", currentBaseId: "hb-1", flightHours: 1890 },
-  { id: "ac-3", type: "JAS 39C Gripen", designation: "39-3", role: "Fighter", status: "maintenance", currentBaseId: "hb-1", maintenanceETA: "2026-03-10", flightHours: 3100 },
-  { id: "ac-4", type: "JAS 39E Gripen", designation: "39E-1", role: "Fighter", status: "operational", currentBaseId: "hb-2", flightHours: 560 },
-  { id: "ac-5", type: "JAS 39E Gripen", designation: "39E-2", role: "Fighter", status: "in-transit", currentBaseId: "hb-2", targetBaseId: "sb-1", flightHours: 420 },
-  { id: "ac-6", type: "TP 84 Hercules", designation: "84-1", role: "Transport", status: "operational", currentBaseId: "hb-2", flightHours: 8900 },
-  { id: "ac-7", type: "TP 84 Hercules", designation: "84-2", role: "Transport", status: "operational", currentBaseId: "hb-1", flightHours: 7650 },
-  { id: "ac-8", type: "HKP 14E NH90", designation: "14E-1", role: "Helicopter", status: "operational", currentBaseId: "sb-1", flightHours: 1200 },
-  { id: "ac-9", type: "HKP 14E NH90", designation: "14E-2", role: "Helicopter", status: "maintenance", currentBaseId: "sb-1", maintenanceETA: "2026-03-12", flightHours: 1560 },
-  { id: "ac-10", type: "TP 100 Argus", designation: "100-1", role: "AEW&C", status: "operational", currentBaseId: "hb-1", flightHours: 4200 },
-  { id: "ac-11", type: "JAS 39C Gripen", designation: "39-4", role: "Fighter", status: "operational", currentBaseId: "sb-2", flightHours: 2780 },
-  { id: "ac-12", type: "JAS 39C Gripen", designation: "39-5", role: "Fighter", status: "in-transit", currentBaseId: "hb-1", targetBaseId: "rb-1", flightHours: 1950 },
-  { id: "ac-13", type: "HKP 16 Blackhawk", designation: "16-1", role: "Helicopter", status: "grounded", currentBaseId: "sb-1", flightHours: 3400 },
-  { id: "ac-14", type: "JAS 39C Gripen", designation: "39-6", role: "Fighter", status: "operational", currentBaseId: "rb-1", flightHours: 2100 },
+  {
+    id: "ac-1", type: "JAS 39C Gripen", designation: "39-1", role: "Fighter", status: "operational", currentBaseId: "hb-1", flightHours: 2340, operationalHourLimit: 4000,
+    components: [
+      { id: "ac-1-eng", name: "RM12 Engine", flightHours: 2340, operationalHourLimit: 4000 },
+      { id: "ac-1-afr", name: "Airframe", flightHours: 2340, operationalHourLimit: 6000 },
+      { id: "ac-1-avi", name: "Avionics Suite", flightHours: 1800, operationalHourLimit: 3000 },
+      { id: "ac-1-lgr", name: "Landing Gear", flightHours: 2340, operationalHourLimit: 5000 },
+      { id: "ac-1-hyd", name: "Hydraulic System", flightHours: 2100, operationalHourLimit: 3500 },
+    ],
+  },
+  {
+    id: "ac-2", type: "JAS 39C Gripen", designation: "39-2", role: "Fighter", status: "operational", currentBaseId: "hb-1", flightHours: 1890, operationalHourLimit: 4000,
+    components: [
+      { id: "ac-2-eng", name: "RM12 Engine", flightHours: 1890, operationalHourLimit: 4000 },
+      { id: "ac-2-afr", name: "Airframe", flightHours: 1890, operationalHourLimit: 6000 },
+      { id: "ac-2-avi", name: "Avionics Suite", flightHours: 1500, operationalHourLimit: 3000 },
+      { id: "ac-2-lgr", name: "Landing Gear", flightHours: 1890, operationalHourLimit: 5000 },
+      { id: "ac-2-hyd", name: "Hydraulic System", flightHours: 1700, operationalHourLimit: 3500 },
+    ],
+  },
+  {
+    id: "ac-3", type: "JAS 39C Gripen", designation: "39-3", role: "Fighter", status: "maintenance", currentBaseId: "hb-1", maintenanceETA: "2026-03-10", flightHours: 3100, operationalHourLimit: 4000,
+    components: [
+      { id: "ac-3-eng", name: "RM12 Engine", flightHours: 3100, operationalHourLimit: 4000 },
+      { id: "ac-3-afr", name: "Airframe", flightHours: 3100, operationalHourLimit: 6000 },
+      { id: "ac-3-avi", name: "Avionics Suite", flightHours: 2800, operationalHourLimit: 3000 },
+      { id: "ac-3-lgr", name: "Landing Gear", flightHours: 3100, operationalHourLimit: 5000 },
+      { id: "ac-3-hyd", name: "Hydraulic System", flightHours: 3000, operationalHourLimit: 3500 },
+    ],
+  },
+  {
+    id: "ac-4", type: "JAS 39E Gripen", designation: "39E-1", role: "Fighter", status: "operational", currentBaseId: "hb-2", flightHours: 560, operationalHourLimit: 6000,
+    components: [
+      { id: "ac-4-eng", name: "F414G Engine", flightHours: 560, operationalHourLimit: 6000 },
+      { id: "ac-4-afr", name: "Airframe", flightHours: 560, operationalHourLimit: 8000 },
+      { id: "ac-4-avi", name: "Avionics Suite", flightHours: 560, operationalHourLimit: 5000 },
+      { id: "ac-4-lgr", name: "Landing Gear", flightHours: 560, operationalHourLimit: 6000 },
+      { id: "ac-4-hyd", name: "Hydraulic System", flightHours: 400, operationalHourLimit: 4500 },
+    ],
+  },
+  {
+    id: "ac-5", type: "JAS 39E Gripen", designation: "39E-2", role: "Fighter", status: "in-transit", currentBaseId: "hb-2", targetBaseId: "sb-1", flightHours: 420, operationalHourLimit: 6000,
+    components: [
+      { id: "ac-5-eng", name: "F414G Engine", flightHours: 420, operationalHourLimit: 6000 },
+      { id: "ac-5-afr", name: "Airframe", flightHours: 420, operationalHourLimit: 8000 },
+      { id: "ac-5-avi", name: "Avionics Suite", flightHours: 420, operationalHourLimit: 5000 },
+      { id: "ac-5-lgr", name: "Landing Gear", flightHours: 420, operationalHourLimit: 6000 },
+      { id: "ac-5-hyd", name: "Hydraulic System", flightHours: 350, operationalHourLimit: 4500 },
+    ],
+  },
+  {
+    id: "ac-6", type: "TP 84 Hercules", designation: "84-1", role: "Transport", status: "operational", currentBaseId: "hb-2", flightHours: 8900, operationalHourLimit: 15000,
+    components: [
+      { id: "ac-6-eng", name: "T56 Turboprop (×4)", flightHours: 8900, operationalHourLimit: 12000 },
+      { id: "ac-6-afr", name: "Airframe", flightHours: 8900, operationalHourLimit: 20000 },
+      { id: "ac-6-avi", name: "Avionics Suite", flightHours: 6500, operationalHourLimit: 10000 },
+      { id: "ac-6-lgr", name: "Landing Gear", flightHours: 8900, operationalHourLimit: 15000 },
+      { id: "ac-6-hyd", name: "Hydraulic System", flightHours: 7800, operationalHourLimit: 10000 },
+    ],
+  },
+  {
+    id: "ac-7", type: "TP 84 Hercules", designation: "84-2", role: "Transport", status: "operational", currentBaseId: "hb-1", flightHours: 7650, operationalHourLimit: 15000,
+    components: [
+      { id: "ac-7-eng", name: "T56 Turboprop (×4)", flightHours: 7650, operationalHourLimit: 12000 },
+      { id: "ac-7-afr", name: "Airframe", flightHours: 7650, operationalHourLimit: 20000 },
+      { id: "ac-7-avi", name: "Avionics Suite", flightHours: 5200, operationalHourLimit: 10000 },
+      { id: "ac-7-lgr", name: "Landing Gear", flightHours: 7650, operationalHourLimit: 15000 },
+      { id: "ac-7-hyd", name: "Hydraulic System", flightHours: 6900, operationalHourLimit: 10000 },
+    ],
+  },
+  {
+    id: "ac-8", type: "HKP 14E NH90", designation: "14E-1", role: "Helicopter", status: "operational", currentBaseId: "sb-1", flightHours: 1200, operationalHourLimit: 5000,
+    components: [
+      { id: "ac-8-eng", name: "RTM322 Engine (×2)", flightHours: 1200, operationalHourLimit: 5000 },
+      { id: "ac-8-afr", name: "Airframe", flightHours: 1200, operationalHourLimit: 8000 },
+      { id: "ac-8-avi", name: "Avionics Suite", flightHours: 1200, operationalHourLimit: 4000 },
+      { id: "ac-8-rot", name: "Main Rotor Assembly", flightHours: 1200, operationalHourLimit: 3000 },
+      { id: "ac-8-hyd", name: "Hydraulic System", flightHours: 1000, operationalHourLimit: 3500 },
+    ],
+  },
+  {
+    id: "ac-9", type: "HKP 14E NH90", designation: "14E-2", role: "Helicopter", status: "maintenance", currentBaseId: "sb-1", maintenanceETA: "2026-03-12", flightHours: 1560, operationalHourLimit: 5000,
+    components: [
+      { id: "ac-9-eng", name: "RTM322 Engine (×2)", flightHours: 1560, operationalHourLimit: 5000 },
+      { id: "ac-9-afr", name: "Airframe", flightHours: 1560, operationalHourLimit: 8000 },
+      { id: "ac-9-avi", name: "Avionics Suite", flightHours: 1560, operationalHourLimit: 4000 },
+      { id: "ac-9-rot", name: "Main Rotor Assembly", flightHours: 1560, operationalHourLimit: 3000 },
+      { id: "ac-9-hyd", name: "Hydraulic System", flightHours: 1400, operationalHourLimit: 3500 },
+    ],
+  },
+  {
+    id: "ac-10", type: "TP 100 Argus", designation: "100-1", role: "AEW&C", status: "operational", currentBaseId: "hb-1", flightHours: 4200, operationalHourLimit: 8000,
+    components: [
+      { id: "ac-10-eng", name: "CT7 Turboprop (×2)", flightHours: 4200, operationalHourLimit: 8000 },
+      { id: "ac-10-afr", name: "Airframe", flightHours: 4200, operationalHourLimit: 12000 },
+      { id: "ac-10-avi", name: "Erieye Radar System", flightHours: 4200, operationalHourLimit: 6000 },
+      { id: "ac-10-lgr", name: "Landing Gear", flightHours: 4200, operationalHourLimit: 8000 },
+      { id: "ac-10-hyd", name: "Hydraulic System", flightHours: 3800, operationalHourLimit: 6000 },
+    ],
+  },
+  {
+    id: "ac-11", type: "JAS 39C Gripen", designation: "39-4", role: "Fighter", status: "operational", currentBaseId: "sb-2", flightHours: 2780, operationalHourLimit: 4000,
+    components: [
+      { id: "ac-11-eng", name: "RM12 Engine", flightHours: 2780, operationalHourLimit: 4000 },
+      { id: "ac-11-afr", name: "Airframe", flightHours: 2780, operationalHourLimit: 6000 },
+      { id: "ac-11-avi", name: "Avionics Suite", flightHours: 2400, operationalHourLimit: 3000 },
+      { id: "ac-11-lgr", name: "Landing Gear", flightHours: 2780, operationalHourLimit: 5000 },
+      { id: "ac-11-hyd", name: "Hydraulic System", flightHours: 2600, operationalHourLimit: 3500 },
+    ],
+  },
+  {
+    id: "ac-12", type: "JAS 39C Gripen", designation: "39-5", role: "Fighter", status: "in-transit", currentBaseId: "hb-1", targetBaseId: "rb-1", flightHours: 1950, operationalHourLimit: 4000,
+    components: [
+      { id: "ac-12-eng", name: "RM12 Engine", flightHours: 1950, operationalHourLimit: 4000 },
+      { id: "ac-12-afr", name: "Airframe", flightHours: 1950, operationalHourLimit: 6000 },
+      { id: "ac-12-avi", name: "Avionics Suite", flightHours: 1600, operationalHourLimit: 3000 },
+      { id: "ac-12-lgr", name: "Landing Gear", flightHours: 1950, operationalHourLimit: 5000 },
+      { id: "ac-12-hyd", name: "Hydraulic System", flightHours: 1800, operationalHourLimit: 3500 },
+    ],
+  },
+  {
+    id: "ac-13", type: "HKP 16 Blackhawk", designation: "16-1", role: "Helicopter", status: "grounded", currentBaseId: "sb-1", flightHours: 3400, operationalHourLimit: 6000,
+    components: [
+      { id: "ac-13-eng", name: "T700 Engine (×2)", flightHours: 3400, operationalHourLimit: 5000 },
+      { id: "ac-13-afr", name: "Airframe", flightHours: 3400, operationalHourLimit: 10000 },
+      { id: "ac-13-avi", name: "Avionics Suite", flightHours: 3400, operationalHourLimit: 4500 },
+      { id: "ac-13-rot", name: "Main Rotor Assembly", flightHours: 3400, operationalHourLimit: 4000 },
+      { id: "ac-13-hyd", name: "Hydraulic System", flightHours: 3200, operationalHourLimit: 4000 },
+    ],
+  },
+  {
+    id: "ac-14", type: "JAS 39C Gripen", designation: "39-6", role: "Fighter", status: "operational", currentBaseId: "rb-1", flightHours: 2100, operationalHourLimit: 4000,
+    components: [
+      { id: "ac-14-eng", name: "RM12 Engine", flightHours: 2100, operationalHourLimit: 4000 },
+      { id: "ac-14-afr", name: "Airframe", flightHours: 2100, operationalHourLimit: 6000 },
+      { id: "ac-14-avi", name: "Avionics Suite", flightHours: 1700, operationalHourLimit: 3000 },
+      { id: "ac-14-lgr", name: "Landing Gear", flightHours: 2100, operationalHourLimit: 5000 },
+      { id: "ac-14-hyd", name: "Hydraulic System", flightHours: 1900, operationalHourLimit: 3500 },
+    ],
+  },
 ];
 
 export const incidents: Incident[] = [

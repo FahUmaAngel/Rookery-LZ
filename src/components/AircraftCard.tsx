@@ -1,12 +1,33 @@
 import { type Aircraft, getBaseById } from "@/data/mockData";
 import { StatusBadge } from "./StatusBadge";
+import { cn } from "@/lib/utils";
 
-export function AircraftCard({ ac }: { ac: Aircraft }) {
+function getLifeBarColor(percentage: number) {
+  if (percentage >= 85) return "tactical-red";
+  if (percentage >= 60) return "tactical-amber";
+  return "tactical-green";
+}
+
+export function AircraftCard({
+  ac,
+  onClick,
+}: {
+  ac: Aircraft;
+  onClick?: () => void;
+}) {
   const base = getBaseById(ac.currentBaseId);
   const targetBase = ac.targetBaseId ? getBaseById(ac.targetBaseId) : null;
+  const pct = Math.min((ac.flightHours / ac.operationalHourLimit) * 100, 100);
+  const color = getLifeBarColor(pct);
 
   return (
-    <div className="rounded-lg border border-border bg-card p-3">
+    <div
+      className={cn(
+        "rounded-lg border border-border bg-card p-3 transition-colors",
+        onClick && "cursor-pointer hover:border-primary/40 hover:bg-card/80"
+      )}
+      onClick={onClick}
+    >
       <div className="flex items-start justify-between mb-2">
         <div>
           <span className="font-mono text-xs font-bold text-foreground">{ac.designation}</span>
@@ -18,6 +39,35 @@ export function AircraftCard({ ac }: { ac: Aircraft }) {
         <span>{ac.role.toUpperCase()}</span>
         <span>{ac.flightHours.toLocaleString()} FH</span>
       </div>
+
+      {/* Overall Life Bar */}
+      <div className="mt-2 pt-2 border-t border-border">
+        <div className="flex items-center justify-between mb-1">
+          <span className="font-mono text-[9px] tracking-wider text-muted-foreground">
+            LIFE
+          </span>
+          <span
+            className={cn(
+              "font-mono text-[9px] font-semibold tracking-wider",
+              `text-${color}`
+            )}
+          >
+            {pct.toFixed(0)}%
+          </span>
+        </div>
+        <div className="w-full h-1.5 rounded-full bg-muted/40 overflow-hidden">
+          <div
+            className={cn(
+              "h-full rounded-full transition-all duration-500",
+              `bg-${color}`,
+              pct >= 85 && "shadow-[0_0_6px_hsl(var(--tactical-red)/0.6)]",
+              pct >= 60 && pct < 85 && "shadow-[0_0_6px_hsl(var(--tactical-amber)/0.4)]"
+            )}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+
       <div className="mt-2 pt-2 border-t border-border font-mono text-[10px] text-muted-foreground">
         {base?.name}
         {targetBase && (

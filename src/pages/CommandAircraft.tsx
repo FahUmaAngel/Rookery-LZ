@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/Navbar";
 import { AircraftCard } from "@/components/AircraftCard";
-import { aircraft } from "@/data/mockData";
+import { AircraftDetailDialog } from "@/components/AircraftDetailDialog";
+import { aircraft, type Aircraft } from "@/data/mockData";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ type FilterType = "all" | "operational" | "maintenance" | "in-transit" | "ground
 
 export default function CommandAircraft() {
   const [filter, setFilter] = useState<FilterType>("all");
+  const [selectedAircraft, setSelectedAircraft] = useState<Aircraft | null>(null);
 
   const filtered = filter === "all" ? aircraft : aircraft.filter((a) => a.status === filter);
   const filters: { key: FilterType; label: string }[] = [
@@ -51,10 +53,18 @@ export default function CommandAircraft() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
           {filtered.map((ac) => (
-            <AircraftCard key={ac.id} ac={ac} />
+            <AircraftCard key={ac.id} ac={ac} onClick={() => setSelectedAircraft(ac)} />
           ))}
         </div>
       </div>
+
+      <AircraftDetailDialog
+        aircraft={selectedAircraft}
+        open={!!selectedAircraft}
+        onOpenChange={(open) => {
+          if (!open) setSelectedAircraft(null);
+        }}
+      />
     </div>
   );
 }
