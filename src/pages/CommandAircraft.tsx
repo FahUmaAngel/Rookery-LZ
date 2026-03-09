@@ -4,6 +4,8 @@ import { AircraftDetailDialog } from "@/components/AircraftDetailDialog";
 import { aircraft, type Aircraft } from "@/data/mockData";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
+import type { Aircraft } from "@/data/mockData";
 
 const navItems = [
   { label: "Overview", path: "/command" },
@@ -19,13 +21,20 @@ export default function CommandAircraft() {
   const [filter, setFilter] = useState<FilterType>("all");
   const [selectedAircraft, setSelectedAircraft] = useState<Aircraft | null>(null);
 
-  const filtered = filter === "all" ? aircraft : aircraft.filter((a) => a.status === filter);
+  useEffect(() => {
+    api.getAircraft().then(data => {
+      setAircraftData(data);
+      setLoading(false);
+    });
+  }, []);
+
+  const filtered = filter === "all" ? aircraftData : aircraftData.filter((a) => a.status === filter);
   const filters: { key: FilterType; label: string }[] = [
-    { key: "all", label: `ALL (${aircraft.length})` },
-    { key: "operational", label: `OPS (${aircraft.filter(a => a.status === "operational").length})` },
-    { key: "maintenance", label: `MAINT (${aircraft.filter(a => a.status === "maintenance").length})` },
-    { key: "in-transit", label: `TRANSIT (${aircraft.filter(a => a.status === "in-transit").length})` },
-    { key: "grounded", label: `GND (${aircraft.filter(a => a.status === "grounded").length})` },
+    { key: "all", label: `ALL (${aircraftData.length})` },
+    { key: "operational", label: `OPS (${aircraftData.filter(a => a.status === "operational").length})` },
+    { key: "maintenance", label: `MAINT (${aircraftData.filter(a => a.status === "maintenance").length})` },
+    { key: "in-transit", label: `TRANSIT (${aircraftData.filter(a => a.status === "in-transit").length})` },
+    { key: "grounded", label: `GND (${aircraftData.filter(a => a.status === "grounded").length})` },
   ];
 
   return (

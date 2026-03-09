@@ -1,12 +1,32 @@
 import { useParams } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
-import { getBaseById, baseLevelLabel } from "@/data/mockData";
-import { AlertTriangle, Shield, Radio, PhoneCall, MapPin } from "lucide-react";
+import { baseLevelLabel } from "@/data/mockData";
+import { AlertTriangle, Shield, Radio, PhoneCall } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
+import { api } from "@/lib/api";
 
 export default function LocalEmergency() {
   const { id } = useParams<{ id: string }>();
-  const base = getBaseById(id || "");
+  const [base, setBase] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (id) {
+      api.getAirbaseById(id).then(data => {
+        setBase(data);
+        setLoading(false);
+      });
+    }
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="font-mono text-muted-foreground tracking-widest animate-pulse">CONNECTING TO SECURE EMERGENCY TERMINAL...</p>
+      </div>
+    );
+  }
 
   if (!base) return null;
 

@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Airbase {
+  id             String          @id
+  name           String
+  level          String // Enum: huvudbas, sidobas, reservbas
+  status         String // Enum: operational, degraded, offline
+  location       String
+  coordX         Float
+  coordY         Float
+  runwayStatus   String // Enum: open, limited, closed
+  fuelLevel      Int             @default(100)
+  personnelCount Int             @default(0)
+  aircraftAtBase Aircraft[]      @relation("CurrentBase")
+  aircraftTarget Aircraft[]      @relation("TargetBase")
+  incidents      Incident[]
+  warehouse      WarehouseItem[]
+  schedule       ScheduleEvent[]
+}
+
+model Aircraft {
+  id             String          @id
+  type           String
+  designation    String          @unique
+  role           String
+  status         String // Enum: operational, maintenance, in-transit, grounded
+  currentBaseId  String
+  currentBase    Airbase         @relation("CurrentBase", fields: [currentBaseId], references: [id])
+  targetBaseId   String?
+  targetBase     Airbase?        @relation("TargetBase", fields: [targetBaseId], references: [id])
+  flightHours    Float           @default(0)
+  maintenanceEta DateTime?
+  scheduleEvents ScheduleEvent[]
+}
+
+model Incident {
+  id          Int      @id @default(autoincrement())
+  baseId      String
+  base        Airbase  @relation(fields: [baseId], references: [id])
+  title       String
+  description String
+  severity    String // Enum: low, medium, high, critical
+  resolved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model WarehouseItem {
+  id               Int       @id @default(autoincrement())
+  baseId           String
+  base             Airbase   @relation(fields: [baseId], references: [id])
+  name             String
+  category         String // Enum: fuel, weapons, repair, personnel, general
+  currentStock     Int       @default(0)
+  maxStock         Int
+  unit             String
+  incomingEta      DateTime?
+  incomingQuantity Int?
+}
+
+model ScheduleEvent {
+  id          Int      @id @default(autoincrement())
+  baseId      String
+  base        Airbase  @relation(fields: [baseId], references: [id])
+  aircraftId  String?
+  aircraft    Aircraft? @relation(fields: [aircraftId], references: [id])
+  title       String
+  type        String // Enum: arrival, departure, maintenance, delivery, exercise
+  startTime   DateTime
+  endTime     DateTime
+  description String
+}
