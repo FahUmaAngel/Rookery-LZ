@@ -71,8 +71,8 @@ export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
                     base.level === "huvudbas"
                       ? "hsl(142 50% 42%)"
                       : base.level === "sidobas"
-                      ? "hsl(210 70% 50%)"
-                      : "hsl(45 92% 50%)"
+                        ? "hsl(210 70% 50%)"
+                        : "hsl(45 92% 50%)"
                   }
                   strokeWidth="2"
                   strokeDasharray="4 2"
@@ -84,15 +84,10 @@ export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
               {base.level === "huvudbas" && (
                 <polygon
                   points={`${base.coordinates.x},${base.coordinates.y - 10} ${base.coordinates.x + 9},${base.coordinates.y + 5} ${base.coordinates.x - 9},${base.coordinates.y + 5}`}
-                  fill={
-                    base.status === "operational"
-                      ? "hsl(142 50% 42%)"
-                      : base.status === "degraded"
-                      ? "hsl(45 92% 50%)"
-                      : "hsl(0 72% 50%)"
-                  }
+                  fill="hsl(142 50% 42%)"
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"
+                  className={base.status === "offline" ? "opacity-40" : base.status === "degraded" ? "opacity-80" : ""}
                 />
               )}
               {base.level === "sidobas" && (
@@ -101,16 +96,11 @@ export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
                   y={base.coordinates.y - 7}
                   width="14"
                   height="14"
-                  fill={
-                    base.status === "operational"
-                      ? "hsl(210 70% 50%)"
-                      : base.status === "degraded"
-                      ? "hsl(45 92% 50%)"
-                      : "hsl(0 72% 50%)"
-                  }
+                  fill="hsl(210 70% 50%)"
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"
                   rx="2"
+                  className={base.status === "offline" ? "opacity-40" : base.status === "degraded" ? "opacity-80" : ""}
                 />
               )}
               {base.level === "reservbas" && (
@@ -118,15 +108,10 @@ export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
                   cx={base.coordinates.x}
                   cy={base.coordinates.y}
                   r="7"
-                  fill={
-                    base.status === "operational"
-                      ? "hsl(45 92% 50%)"
-                      : base.status === "degraded"
-                      ? "hsl(45 70% 40%)"
-                      : "hsl(0 72% 50%)"
-                  }
+                  fill="hsl(45 92% 50%)"
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"
+                  className={base.status === "offline" ? "opacity-40" : base.status === "degraded" ? "opacity-80" : ""}
                 />
               )}
 
