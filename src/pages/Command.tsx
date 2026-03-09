@@ -17,15 +17,36 @@ export default function Command() {
   const [selectedBase, setSelectedBase] = useState<Airbase | null>(null);
   const [airbases, setAirbases] = useState<Airbase[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.getAirbases().then(data => {
-      setAirbases(data);
-      setLoading(false);
-    });
+    api.getAirbases()
+      .then(data => {
+        setAirbases(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Failed to fetch tactical data:", err);
+        setError("COMMAND UPLINK FAILED. PLEASE ENSURE BACKEND SERVER IS RUNNING ON PORT 3002.");
+        setLoading(false);
+      });
   }, []);
 
-  if (loading) return <div className="p-6 font-mono text-muted-foreground animate-pulse">ESTABLISHING COMMAND UPLINK...</div>;
+  if (loading) return <div className="p-6 font-mono text-muted-foreground animate-pulse tracking-widest">ESTABLISHING COMMAND UPLINK...</div>;
+  if (error) return (
+    <div className="flex flex-1 items-center justify-center bg-background tactical-grid p-6">
+      <div className="rounded-lg border border-tactical-red/50 bg-tactical-red/10 p-8 max-w-md text-center">
+        <h2 className="font-mono text-tactical-red font-bold text-xl mb-4 tracking-widest">CRITICAL ERROR</h2>
+        <p className="font-mono text-foreground text-sm mb-6">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-6 py-2 rounded border border-tactical-red/30 bg-tactical-red/20 font-mono text-xs text-tactical-red hover:bg-tactical-red/30 transition-all font-bold tracking-widest"
+        >
+          RETRY CONNECTION
+        </button>
+      </div>
+    </div>
+  );
 
   const operational = airbases.filter((b) => b.status === "operational").length;
   const degraded = airbases.filter((b) => b.status === "degraded").length;

@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3001/api';
+const API_URL = 'http://localhost:3002/api';
 
 export const api = {
     getAirbases: () => fetch(`${API_URL}/airbases`).then(res => res.json()),
