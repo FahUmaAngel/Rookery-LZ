@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { SwedenMap } from "@/components/SwedenMap";
-import { airbases, type Airbase } from "@/data/mockData";
+import { type Airbase } from "@/data/mockData";
 import { StatusBadge } from "@/components/StatusBadge";
 import { MapPin, Calendar, Truck } from "lucide-react";
+import { api } from "@/lib/api";
 
 const navItems = [
   { label: "Overview", path: "/command" },
@@ -13,17 +14,26 @@ const navItems = [
   { label: "Incidents", path: "/command/incidents" },
 ];
 
-const roadBases = airbases.filter((b) => b.level === "reservbas");
-
 export default function CommandRoadBase() {
   const [selected, setSelected] = useState<Airbase | null>(null);
+  const [airbasesData, setAirbasesData] = useState<Airbase[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.getAirbases().then(data => {
+      setAirbasesData(data);
+      setLoading(false);
+    });
+  }, []);
+
+  const roadBases = airbasesData.filter((b) => b.level === "reservbas");
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid">
       <Navbar title="Central Command" subtitle="Road Base Planner" items={navItems} />
       <div className="flex flex-1 overflow-hidden">
         <div className="w-1/2 border-r border-border p-2">
-          <SwedenMap selectedBaseId={selected?.id} onBaseSelect={setSelected} />
+          <SwedenMap selectedBaseId={selected?.id} onBaseSelect={setSelected} airbases={airbasesData} />
         </div>
         <div className="w-1/2 overflow-y-auto p-6">
           <h2 className="font-mono text-lg font-bold tracking-wider text-foreground mb-4">VÄSBASER — ROAD BASES</h2>
@@ -35,9 +45,8 @@ export default function CommandRoadBase() {
             {roadBases.map((base) => (
               <div
                 key={base.id}
-                className={`rounded-lg border p-4 transition-all cursor-pointer ${
-                  selected?.id === base.id ? "border-accent/60 glow-amber bg-card" : "border-border bg-card hover:border-accent/30"
-                }`}
+                className={`rounded-lg border p-4 transition-all cursor-pointer ${selected?.id === base.id ? "border-accent/60 glow-amber bg-card" : "border-border bg-card hover:border-accent/30"
+                  }`}
                 onClick={() => setSelected(base)}
               >
                 <div className="flex items-start justify-between mb-3">

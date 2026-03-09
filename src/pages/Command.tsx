@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { SwedenMap } from "@/components/SwedenMap";
 import { BaseStatusCard } from "@/components/BaseStatusCard";
-import { airbases, type Airbase } from "@/data/mockData";
+import { type Airbase } from "@/data/mockData";
+import { api } from "@/lib/api";
 
 const navItems = [
   { label: "Overview", path: "/command" },
@@ -14,6 +15,17 @@ const navItems = [
 
 export default function Command() {
   const [selectedBase, setSelectedBase] = useState<Airbase | null>(null);
+  const [airbases, setAirbases] = useState<Airbase[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.getAirbases().then(data => {
+      setAirbases(data);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) return <div className="p-6 font-mono text-muted-foreground animate-pulse">ESTABLISHING COMMAND UPLINK...</div>;
 
   const operational = airbases.filter((b) => b.status === "operational").length;
   const degraded = airbases.filter((b) => b.status === "degraded").length;
@@ -36,7 +48,7 @@ export default function Command() {
       <div className="flex flex-1 overflow-hidden">
         {/* Map panel */}
         <div className="w-1/2 border-r border-border p-2">
-          <SwedenMap selectedBaseId={selectedBase?.id} onBaseSelect={setSelectedBase} />
+          <SwedenMap selectedBaseId={selectedBase?.id} onBaseSelect={setSelectedBase} airbases={airbases} />
         </div>
 
         {/* Status cards panel */}

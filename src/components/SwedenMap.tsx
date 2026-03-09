@@ -1,12 +1,13 @@
-import { airbases, baseLevelColor, type Airbase } from "@/data/mockData";
+import { baseLevelColor, type Airbase } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 
 interface SwedenMapProps {
   selectedBaseId?: string;
   onBaseSelect: (base: Airbase) => void;
+  airbases: Airbase[];
 }
 
-export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
+export function SwedenMap({ selectedBaseId, onBaseSelect, airbases }: SwedenMapProps) {
   return (
     <div className="relative h-full w-full flex items-center justify-center p-4">
       <svg viewBox="0 0 400 500" className="h-full max-h-[600px] w-auto">
@@ -71,8 +72,8 @@ export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
                     base.level === "huvudbas"
                       ? "hsl(142 50% 42%)"
                       : base.level === "sidobas"
-                      ? "hsl(210 70% 50%)"
-                      : "hsl(45 92% 50%)"
+                        ? "hsl(210 70% 50%)"
+                        : "hsl(45 92% 50%)"
                   }
                   strokeWidth="2"
                   strokeDasharray="4 2"
@@ -88,8 +89,8 @@ export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
                     base.status === "operational"
                       ? "hsl(142 50% 42%)"
                       : base.status === "degraded"
-                      ? "hsl(45 92% 50%)"
-                      : "hsl(0 72% 50%)"
+                        ? "hsl(45 92% 50%)"
+                        : "hsl(0 72% 50%)"
                   }
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"
@@ -105,8 +106,8 @@ export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
                     base.status === "operational"
                       ? "hsl(210 70% 50%)"
                       : base.status === "degraded"
-                      ? "hsl(45 92% 50%)"
-                      : "hsl(0 72% 50%)"
+                        ? "hsl(45 92% 50%)"
+                        : "hsl(0 72% 50%)"
                   }
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"
@@ -122,8 +123,8 @@ export function SwedenMap({ selectedBaseId, onBaseSelect }: SwedenMapProps) {
                     base.status === "operational"
                       ? "hsl(45 92% 50%)"
                       : base.status === "degraded"
-                      ? "hsl(45 70% 40%)"
-                      : "hsl(0 72% 50%)"
+                        ? "hsl(45 70% 40%)"
+                        : "hsl(0 72% 50%)"
                   }
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"

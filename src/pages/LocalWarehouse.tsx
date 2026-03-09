@@ -1,8 +1,10 @@
 import { useParams } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
-import { getBaseById, getWarehouseByBase, baseLevelLabel } from "@/data/mockData";
+import { baseLevelLabel } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { Package, Fuel, Crosshair, Wrench, Users, Box, Truck } from "lucide-react";
+import { useState, useEffect } from "react";
+import { api } from "@/lib/api";
 
 const categoryConfig = {
   fuel: { icon: Fuel, label: "FUEL" },
@@ -14,10 +16,29 @@ const categoryConfig = {
 
 export default function LocalWarehouse() {
   const { id } = useParams<{ id: string }>();
-  const base = getBaseById(id || "");
-  const items = getWarehouseByBase(id || "");
+  const [base, setBase] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (id) {
+      api.getAirbaseById(id).then(data => {
+        setBase(data);
+        setLoading(false);
+      });
+    }
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="font-mono text-muted-foreground tracking-widest animate-pulse">STOCK CHECK IN PROGRESS...</p>
+      </div>
+    );
+  }
 
   if (!base) return null;
+
+  const items = base.warehouse || [];
 
   const navItems = [
     { label: "Overview", path: `/base/${id}` },

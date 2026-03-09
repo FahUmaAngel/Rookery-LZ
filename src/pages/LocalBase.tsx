@@ -1,15 +1,33 @@
 import { useParams } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { StatusBadge } from "@/components/StatusBadge";
-import { getBaseById, getAircraftByBase, getIncidentsByBase, baseLevelLabel } from "@/data/mockData";
+import { baseLevelLabel } from "@/data/mockData";
 import { Plane, Wrench, Users, Fuel, AlertTriangle, ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
+import { api } from "@/lib/api";
 
 export default function LocalBase() {
   const { id } = useParams<{ id: string }>();
-  const base = getBaseById(id || "");
-  const baseAircraft = getAircraftByBase(id || "");
-  const baseIncidents = getIncidentsByBase(id || "").filter(i => !i.resolved);
+  const [base, setBase] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (id) {
+      api.getAirbaseById(id).then(data => {
+        setBase(data);
+        setLoading(false);
+      });
+    }
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="font-mono text-muted-foreground tracking-widest animate-pulse">ESTABLISHING SECURE CONNECTION...</p>
+      </div>
+    );
+  }
 
   if (!base) {
     return (
@@ -18,6 +36,9 @@ export default function LocalBase() {
       </div>
     );
   }
+
+  const baseAircraft = base.aircraftAtBase || [];
+  const baseIncidents = (base.incidents || []).filter((i: any) => !i.resolved);
 
   const navItems = [
     { label: "Overview", path: `/base/${id}` },
@@ -117,9 +138,9 @@ export default function LocalBase() {
                   className={cn(
                     "rounded-lg border p-4",
                     inc.severity === "critical" ? "border-tactical-red/50 bg-tactical-red/10" :
-                    inc.severity === "high" ? "border-tactical-red/30 bg-tactical-red/5" :
-                    inc.severity === "medium" ? "border-tactical-amber/30 bg-tactical-amber/5" :
-                    "border-border"
+                      inc.severity === "high" ? "border-tactical-red/30 bg-tactical-red/5" :
+                        inc.severity === "medium" ? "border-tactical-amber/30 bg-tactical-amber/5" :
+                          "border-border"
                   )}
                 >
                   <div className="flex items-center gap-2 mb-2">

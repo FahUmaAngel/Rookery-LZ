@@ -1,8 +1,10 @@
 import { useParams } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
-import { getBaseById, getScheduleByBase, baseLevelLabel } from "@/data/mockData";
+import { baseLevelLabel } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { Calendar, Plane, Wrench, Truck, Target, Clock } from "lucide-react";
+import { useState, useEffect } from "react";
+import { api } from "@/lib/api";
 
 const eventTypeConfig = {
   arrival: { icon: Plane, color: "text-tactical-green", border: "border-tactical-green/30", bg: "bg-tactical-green/10", label: "ARRIVAL" },
@@ -14,10 +16,29 @@ const eventTypeConfig = {
 
 export default function LocalSchedule() {
   const { id } = useParams<{ id: string }>();
-  const base = getBaseById(id || "");
-  const events = getScheduleByBase(id || "").sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+  const [base, setBase] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (id) {
+      api.getAirbaseById(id).then(data => {
+        setBase(data);
+        setLoading(false);
+      });
+    }
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="font-mono text-muted-foreground tracking-widest animate-pulse">SYNCHRONIZING OPERATIONS SCHEDULE...</p>
+      </div>
+    );
+  }
 
   if (!base) return null;
+
+  const events = (base.schedule || []).sort((a: any, b: any) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
 
   const navItems = [
     { label: "Overview", path: `/base/${id}` },

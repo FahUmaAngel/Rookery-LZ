@@ -1,7 +1,9 @@
 import { Navbar } from "@/components/Navbar";
-import { incidents, getBaseById } from "@/data/mockData";
 import { AlertTriangle, CheckCircle, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
+import { api } from "@/lib/api";
+import type { Incident, Airbase } from "@/data/mockData";
 
 const navItems = [
   { label: "Overview", path: "/command" },
@@ -19,8 +21,20 @@ const severityConfig = {
 };
 
 export default function CommandIncidents() {
-  const sorted = [...incidents].sort((a, b) => {
-    const sev = { critical: 0, high: 1, medium: 2, low: 3 };
+  const [incidentsData, setIncidentsData] = useState<Incident[]>([]);
+  const [airbases, setAirbases] = useState<Airbase[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([api.getIncidents(), api.getAirbases()]).then(([incData, baseData]) => {
+      setIncidentsData(incData);
+      setAirbases(baseData);
+      setLoading(false);
+    });
+  }, []);
+
+  const sorted = [...incidentsData].sort((a, b) => {
+    const sev: any = { critical: 0, high: 1, medium: 2, low: 3 };
     if (a.resolved !== b.resolved) return a.resolved ? 1 : -1;
     return sev[a.severity] - sev[b.severity];
   });
@@ -32,14 +46,14 @@ export default function CommandIncidents() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-mono text-lg font-bold tracking-wider text-foreground">INCIDENTS</h2>
           <span className="font-mono text-[10px] text-tactical-red tracking-wider">
-            {incidents.filter(i => !i.resolved).length} ACTIVE
+            {incidentsData.filter(i => !i.resolved).length} ACTIVE
           </span>
         </div>
 
         <div className="space-y-3">
           {sorted.map((inc) => {
-            const base = getBaseById(inc.baseId);
-            const cfg = severityConfig[inc.severity];
+            const base = airbases.find(b => b.id === inc.baseId);
+            const cfg = severityConfig[inc.severity as keyof typeof severityConfig];
             return (
               <div
                 key={inc.id}
