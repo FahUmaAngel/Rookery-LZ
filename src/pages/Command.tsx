@@ -54,11 +54,11 @@ export default function Command() {
   const totalAircraft = airbases.reduce((s, b) => s + b.aircraftCount, 0);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background tactical-grid">
+    <div className="flex h-screen flex-col bg-background tactical-grid">
       <Navbar title="Central Command" subtitle="Flygvapnet — Operational Overview" items={navItems} />
 
       {/* Summary bar */}
-      <div className="border-b border-border bg-card/50 px-6 py-2 flex items-center gap-6 font-mono text-[10px] tracking-widest">
+      <div className="shrink-0 border-b border-border bg-card/50 px-6 py-2 flex items-center gap-6 font-mono text-[10px] tracking-widest">
         <span className="text-muted-foreground">TOTAL BASES: <span className="text-foreground font-bold">{airbases.length}</span></span>
         <span className="text-tactical-green">● {operational} OPERATIONAL</span>
         <span className="text-tactical-amber">● {degraded} DEGRADED</span>
