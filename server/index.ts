@@ -78,6 +78,165 @@ app
             orderBy: { startTime: 'asc' },
         });
     })
+    .get('/api/incidents/:id/analysis', async ({ params: { id } }) => {
+        const incident = await prisma.incident.findUnique({
+            where: { id: parseInt(id) },
+            include: { base: true },
+        });
+
+        if (!incident) return { error: 'Incident not found' };
+
+        // Rule-based AI analysis engine
+        const text = `${incident.title} ${incident.description}`.toLowerCase();
+
+        // Detect affected systems via keyword matching
+        const systemKeywords: Record<string, string[]> = {
+            'HYDRAULICS': ['hydraulic', 'hyd', 'fluid pressure', 'actuator'],
+            'ENGINE': ['engine', 'turbine', 'thrust', 'compressor', 'afterburner', 'power plant'],
+            'AVIONICS': ['radar', 'avionics', 'sensor', 'display', 'navigation', 'nav system', 'comms', 'radio'],
+            'FUEL SYSTEM': ['fuel', 'tank', 'refuel', 'leak', 'petroleum', 'jp-'],
+            'RUNWAY': ['runway', 'taxiway', 'fod', 'surface', 'pavement', 'landing strip'],
+            'LANDING GEAR': ['landing gear', 'wheel', 'tire', 'brake', 'strut'],
+            'WEAPONS SYSTEM': ['weapons', 'ordnance', 'missile', 'munition', 'armament', 'pylon'],
+            'STRUCTURAL': ['fuselage', 'wing', 'structural', 'crack', 'fatigue', 'corrosion', 'airframe'],
+            'ELECTRICAL': ['electrical', 'generator', 'battery', 'wiring', 'power supply', 'circuit'],
+            'COMMUNICATIONS': ['communication', 'radio', 'frequency', 'uplink', 'datalink'],
+            'PERSONNEL': ['personnel', 'crew', 'pilot', 'injury', 'medical', 'staffing'],
+            'PERIMETER SECURITY': ['security', 'perimeter', 'intrusion', 'breach', 'unauthorized'],
+        };
+
+        const affectedSystems: string[] = [];
+        for (const [system, keywords] of Object.entries(systemKeywords)) {
+            if (keywords.some(kw => text.includes(kw))) {
+                affectedSystems.push(system);
+            }
+        }
+        if (affectedSystems.length === 0) affectedSystems.push('GENERAL OPERATIONS');
+
+        // Generate severity assessment
+        const severityAssessments: Record<string, { level: string; reasoning: string }> = {
+            critical: {
+                level: 'CRITICAL',
+                reasoning: `This incident poses an immediate threat to operational capability at ${incident.base.name}. Immediate command attention and resource allocation required.`,
+            },
+            high: {
+                level: 'HIGH',
+                reasoning: `Significant operational impact detected at ${incident.base.name}. This incident may degrade mission readiness if not addressed within the next operational cycle.`,
+            },
+            medium: {
+                level: 'MEDIUM',
+                reasoning: `Moderate impact on operations at ${incident.base.name}. Standard response procedures should be sufficient, but monitor for escalation.`,
+            },
+            low: {
+                level: 'LOW',
+                reasoning: `Minor operational impact at ${incident.base.name}. Can be addressed during normal maintenance windows without affecting current operations.`,
+            },
+        };
+
+        const severityAssessment = severityAssessments[incident.severity] || severityAssessments.medium;
+
+        // Generate response actions based on severity + affected systems
+        const actions: { priority: string; action: string; detail: string }[] = [];
+
+        if (incident.severity === 'critical' || incident.severity === 'high') {
+            actions.push({
+                priority: 'IMMEDIATE',
+                action: 'Alert base commander and operations duty officer',
+                detail: `Notify ${incident.base.name} command post of ${incident.severity.toUpperCase()} incident status. Initiate situation briefing.`,
+            });
+        }
+
+        if (affectedSystems.includes('HYDRAULICS') || affectedSystems.includes('ENGINE') || affectedSystems.includes('LANDING GEAR')) {
+            actions.push({
+                priority: 'IMMEDIATE',
+                action: 'Ground affected aircraft pending inspection',
+                detail: 'Suspend flight operations for the affected aircraft type until maintenance assessment is complete. Issue NOTAM if required.',
+            });
+            actions.push({
+                priority: 'HIGH',
+                action: 'Deploy maintenance team for technical assessment',
+                detail: 'Assign qualified technicians to inspect the affected systems. Prepare component replacement kits from warehouse.',
+            });
+        }
+
+        if (affectedSystems.includes('RUNWAY')) {
+            actions.push({
+                priority: 'IMMEDIATE',
+                action: 'Restrict runway operations',
+                detail: 'Limit or close runway access until FOD sweep or surface assessment is completed. Divert incoming traffic to alternate bases.',
+            });
+        }
+
+        if (affectedSystems.includes('FUEL SYSTEM')) {
+            actions.push({
+                priority: 'IMMEDIATE',
+                action: 'Isolate fuel system and deploy hazmat team',
+                detail: 'Shut down fuel distribution. Establish safety perimeter. Begin environmental containment procedures.',
+            });
+        }
+
+        if (affectedSystems.includes('PERSONNEL')) {
+            actions.push({
+                priority: 'IMMEDIATE',
+                action: 'Activate medical response team',
+                detail: 'Deploy base medical personnel to the incident site. Prepare medevac if severity warrants.',
+            });
+        }
+
+        if (affectedSystems.includes('PERIMETER SECURITY')) {
+            actions.push({
+                priority: 'IMMEDIATE',
+                action: 'Activate security alert protocol',
+                detail: 'Increase guard force posture. Deploy rapid response team to affected sector. Verify access logs.',
+            });
+        }
+
+        if (affectedSystems.includes('AVIONICS') || affectedSystems.includes('COMMUNICATIONS')) {
+            actions.push({
+                priority: 'HIGH',
+                action: 'Run diagnostics on affected systems',
+                detail: 'Initiate built-in test equipment (BITE) checks. Verify backup communication pathways are operational.',
+            });
+        }
+
+        if (affectedSystems.includes('WEAPONS SYSTEM')) {
+            actions.push({
+                priority: 'HIGH',
+                action: 'Secure ordnance and notify weapons safety officer',
+                detail: 'Implement weapons safety procedures. Verify all ordnance is in safe configuration. Restrict access to weapons storage.',
+            });
+        }
+
+        // Always add monitoring and reporting actions
+        actions.push({
+            priority: incident.severity === 'critical' ? 'HIGH' : 'STANDARD',
+            action: 'Establish continuous monitoring and reporting',
+            detail: `Set up ${incident.severity === 'critical' || incident.severity === 'high' ? '30-minute' : '2-hour'} situation reports to command. Document all actions taken.`,
+        });
+
+        if (!incident.resolved) {
+            actions.push({
+                priority: 'STANDARD',
+                action: 'Prepare resource reallocation plan',
+                detail: `Assess impact on ${incident.base.name} operational capacity. Coordinate with adjacent bases for potential asset redistribution.`,
+            });
+        }
+
+        // Simulate AI processing delay for realism
+        await new Promise(resolve => setTimeout(resolve, 800));
+
+        return {
+            incidentId: incident.id,
+            baseName: incident.base.name,
+            severityAssessment,
+            affectedSystems,
+            recommendedActions: actions,
+            riskSummary: incident.severity === 'critical' || incident.severity === 'high'
+                ? `High-priority incident at ${incident.base.name} affecting ${affectedSystems.join(', ')}. Immediate intervention recommended to prevent degradation of operational readiness.`
+                : `Manageable incident at ${incident.base.name}. Affected systems: ${affectedSystems.join(', ')}. Standard procedures should contain impact.`,
+            analyzedAt: new Date().toISOString(),
+        };
+    })
     .listen(3002);
 
 console.log(`🚀 Tactical Backend is running at http://localhost:3002`);

@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/Navbar";
+import { IncidentAIPanel } from "@/components/IncidentAIPanel";
 import { AlertTriangle, CheckCircle, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
@@ -24,6 +25,7 @@ export default function CommandIncidents() {
   const [incidentsData, setIncidentsData] = useState<Incident[]>([]);
   const [airbases, setAirbases] = useState<Airbase[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
 
   useEffect(() => {
     Promise.all([api.getIncidents(), api.getAirbases()]).then(([incData, baseData]) => {
@@ -40,54 +42,74 @@ export default function CommandIncidents() {
   });
 
   return (
-    <div className="flex min-h-screen flex-col bg-background tactical-grid">
+    <div className="flex h-screen flex-col bg-background tactical-grid">
       <Navbar title="Central Command" subtitle="Incident Log" items={navItems} />
-      <div className="p-6 max-w-4xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-mono text-lg font-bold tracking-wider text-foreground">INCIDENTS</h2>
-          <span className="font-mono text-[10px] text-tactical-red tracking-wider">
-            {incidentsData.filter(i => !i.resolved).length} ACTIVE
-          </span>
+
+      {/* Summary bar */}
+      <div className="shrink-0 border-b border-border bg-card/50 px-6 py-2 flex items-center gap-6 font-mono text-[10px] tracking-widest">
+        <span className="text-muted-foreground">TOTAL INCIDENTS: <span className="text-foreground font-bold">{incidentsData.length}</span></span>
+        <span className="text-tactical-red">● {incidentsData.filter(i => !i.resolved && (i.severity === 'critical' || i.severity === 'high')).length} CRITICAL/HIGH</span>
+        <span className="text-tactical-amber">● {incidentsData.filter(i => !i.resolved && i.severity === 'medium').length} MEDIUM</span>
+        <span className="text-tactical-green">● {incidentsData.filter(i => i.resolved).length} RESOLVED</span>
+        <span className="text-tactical-red ml-auto font-bold">{incidentsData.filter(i => !i.resolved).length} ACTIVE</span>
+      </div>
+
+      <div className="flex flex-1 overflow-hidden">
+        {/* Incident list panel */}
+        <div className="w-1/2 border-r border-border overflow-y-auto p-4">
+          <h2 className="font-mono text-xs font-bold tracking-widest text-muted-foreground mb-3 uppercase">
+            Incidents — Select for AI Analysis
+          </h2>
+
+          <div className="space-y-2">
+            {sorted.map((inc) => {
+              const base = airbases.find(b => b.id === inc.baseId);
+              const cfg = severityConfig[inc.severity as keyof typeof severityConfig];
+              const isSelected = selectedIncident?.id === inc.id;
+              return (
+                <div
+                  key={inc.id}
+                  onClick={() => setSelectedIncident(inc)}
+                  className={cn(
+                    "rounded-lg border p-3 transition-all cursor-pointer",
+                    cfg.border, cfg.bg,
+                    inc.resolved && "opacity-50",
+                    isSelected
+                      ? "ring-1 ring-primary border-primary/50 bg-primary/5"
+                      : "hover:border-primary/30 hover:bg-secondary/30"
+                  )}
+                >
+                  <div className="flex items-start justify-between mb-1.5">
+                    <div className="flex items-center gap-2">
+                      {inc.resolved ? (
+                        <CheckCircle className="h-3.5 w-3.5 text-tactical-green shrink-0" />
+                      ) : (
+                        <AlertTriangle className={cn("h-3.5 w-3.5 shrink-0", cfg.color)} />
+                      )}
+                      <h3 className="font-mono text-xs font-bold text-foreground">{inc.title}</h3>
+                    </div>
+                    <span className={cn("font-mono text-[9px] tracking-widest font-bold uppercase shrink-0 ml-2", cfg.color)}>
+                      {inc.severity}
+                    </span>
+                  </div>
+                  <p className="font-mono text-[10px] text-muted-foreground mb-1.5 line-clamp-2">{inc.description}</p>
+                  <div className="flex items-center gap-3 font-mono text-[9px] text-muted-foreground tracking-wider">
+                    <span>{base?.name}</span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-2.5 w-2.5" />
+                      {new Date(inc.createdAt || inc.timestamp).toLocaleString()}
+                    </span>
+                    {inc.resolved && <span className="text-tactical-green">RESOLVED</span>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="space-y-3">
-          {sorted.map((inc) => {
-            const base = airbases.find(b => b.id === inc.baseId);
-            const cfg = severityConfig[inc.severity as keyof typeof severityConfig];
-            return (
-              <div
-                key={inc.id}
-                className={cn(
-                  "rounded-lg border p-4 transition-all",
-                  cfg.border, cfg.bg,
-                  inc.resolved && "opacity-50"
-                )}
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    {inc.resolved ? (
-                      <CheckCircle className="h-4 w-4 text-tactical-green" />
-                    ) : (
-                      <AlertTriangle className={cn("h-4 w-4", cfg.color)} />
-                    )}
-                    <h3 className="font-mono text-sm font-bold text-foreground">{inc.title}</h3>
-                  </div>
-                  <span className={cn("font-mono text-[10px] tracking-widest font-bold uppercase", cfg.color)}>
-                    {inc.severity}
-                  </span>
-                </div>
-                <p className="font-mono text-xs text-muted-foreground mb-2">{inc.description}</p>
-                <div className="flex items-center gap-4 font-mono text-[10px] text-muted-foreground tracking-wider">
-                  <span>{base?.name}</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    {new Date(inc.timestamp).toLocaleString()}
-                  </span>
-                  {inc.resolved && <span className="text-tactical-green">RESOLVED</span>}
-                </div>
-              </div>
-            );
-          })}
+        {/* AI Analysis panel */}
+        <div className="w-1/2 bg-card/30">
+          <IncidentAIPanel incident={selectedIncident} />
         </div>
       </div>
     </div>
