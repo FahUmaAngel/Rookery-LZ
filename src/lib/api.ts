@@ -1,6 +1,7 @@
 const API_URL = `http://${window.location.hostname}:3002/api`;
 
 export const api = {
+    // Read endpoints
     getAirbases: () => fetch(`${API_URL}/airbases`).then(res => res.json()),
     getAirbaseById: (id: string) => fetch(`${API_URL}/airbases/${id}`).then(res => res.json()),
     getAircraft: () => fetch(`${API_URL}/aircraft`).then(res => res.json()),
@@ -8,4 +9,23 @@ export const api = {
     getWarehouse: () => fetch(`${API_URL}/warehouse`).then(res => res.json()),
     getSchedule: () => fetch(`${API_URL}/schedule`).then(res => res.json()),
     getIncidentAnalysis: (id: number) => fetch(`${API_URL}/incidents/${id}/analysis`).then(res => res.json()),
+
+    // Mutation endpoints (used by simulation engine)
+    createIncident: (data: { baseId: string; title: string; description: string; severity: string }) =>
+        fetch(`${API_URL}/incidents`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(res => res.json()),
+
+    resolveIncident: (id: number) =>
+        fetch(`${API_URL}/incidents/${id}/resolve`, { method: 'PATCH' }).then(res => res.json()),
+
+    updateAircraft: (id: string, data: { status?: string; flightHours?: number; currentBaseId?: string; targetBaseId?: string | null; maintenanceEta?: string | null }) =>
+        fetch(`${API_URL}/aircraft/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(res => res.json()),
+
+    updateAirbase: (id: string, data: { fuelLevel?: number; status?: string; runwayStatus?: string }) =>
+        fetch(`${API_URL}/airbases/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(res => res.json()),
+
+    updateWarehouseItem: (id: number, data: { currentStock?: number }) =>
+        fetch(`${API_URL}/warehouse/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(res => res.json()),
+
+    resetSimulation: () =>
+        fetch(`${API_URL}/simulation/reset`, { method: 'POST' }).then(res => res.json()),
 };

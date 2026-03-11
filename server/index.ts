@@ -237,6 +237,92 @@ app
             analyzedAt: new Date().toISOString(),
         };
     })
+
+    // ── Simulation Mutation Endpoints ──────────────────────────────────────
+
+    // Create a new incident (used by simulation engine)
+    .post('/api/incidents', async ({ body }: { body: any }) => {
+        const incident = await prisma.incident.create({
+            data: {
+                baseId: body.baseId,
+                title: body.title,
+                description: body.description,
+                severity: body.severity,
+                resolved: false,
+            },
+        });
+        return incident;
+    })
+
+    // Resolve an incident
+    .patch('/api/incidents/:id/resolve', async ({ params: { id } }: { params: { id: string } }) => {
+        const incident = await prisma.incident.update({
+            where: { id: parseInt(id) },
+            data: { resolved: true },
+        });
+        return incident;
+    })
+
+    // Update aircraft status (ground, put in maintenance, make operational, etc.)
+    .patch('/api/aircraft/:id', async ({ params: { id }, body }: { params: { id: string }; body: any }) => {
+        const data: any = {};
+        if (body.status !== undefined) data.status = body.status;
+        if (body.flightHours !== undefined) data.flightHours = body.flightHours;
+        if (body.currentBaseId !== undefined) data.currentBaseId = body.currentBaseId;
+        if (body.targetBaseId !== undefined) data.targetBaseId = body.targetBaseId;
+        if (body.maintenanceEta !== undefined) data.maintenanceEta = body.maintenanceEta ? new Date(body.maintenanceEta) : null;
+
+        const aircraft = await prisma.aircraft.update({
+            where: { id },
+            data,
+            include: { components: true },
+        });
+        return aircraft;
+    })
+
+    // Update airbase fuel level / status
+    .patch('/api/airbases/:id', async ({ params: { id }, body }: { params: { id: string }; body: any }) => {
+        const data: any = {};
+        if (body.fuelLevel !== undefined) data.fuelLevel = body.fuelLevel;
+        if (body.status !== undefined) data.status = body.status;
+        if (body.runwayStatus !== undefined) data.runwayStatus = body.runwayStatus;
+
+        const base = await prisma.airbase.update({
+            where: { id },
+            data,
+        });
+        return base;
+    })
+
+    // Update warehouse stock levels
+    .patch('/api/warehouse/:id', async ({ params: { id }, body }: { params: { id: string }; body: any }) => {
+        const data: any = {};
+        if (body.currentStock !== undefined) data.currentStock = body.currentStock;
+
+        const item = await prisma.warehouseItem.update({
+            where: { id: parseInt(id) },
+            data,
+        });
+        return item;
+    })
+
+    // Reset simulation — restore database to seed state
+    .post('/api/simulation/reset', async () => {
+        // Delete all incidents and re-seed from known state
+        await prisma.incident.deleteMany();
+        await prisma.scheduleEvent.deleteMany();
+        await prisma.warehouseItem.deleteMany();
+        await prisma.aircraftComponent.deleteMany();
+        await prisma.aircraft.deleteMany();
+        await prisma.airbase.deleteMany();
+
+        // Re-run seed inline (import seed data)
+        const { seedDatabase } = await import('../prisma/seed-fn');
+        await seedDatabase(prisma);
+
+        return { status: 'ok', message: 'Simulation reset to initial state' };
+    })
+
     .listen(3002);
 
 console.log(`🚀 Tactical Backend is running at http://localhost:3002`);

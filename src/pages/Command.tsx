@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/Navbar";
 import { SwedenMap } from "@/components/SwedenMap";
 import { BaseStatusCard } from "@/components/BaseStatusCard";
 import { type Airbase } from "@/data/mockData";
 import { api } from "@/lib/api";
+import { useSimRefresh } from "@/hooks/use-sim-refresh";
 
 const navItems = [
   { label: "Overview", path: "/command" },
@@ -19,7 +20,7 @@ export default function Command() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const refetchData = useCallback(() => {
     api.getAirbases()
       .then(data => {
         setAirbases(data);
@@ -31,6 +32,9 @@ export default function Command() {
         setLoading(false);
       });
   }, []);
+
+  useEffect(() => { refetchData(); }, [refetchData]);
+  useSimRefresh(refetchData);
 
   if (loading) return <div className="p-6 font-mono text-muted-foreground animate-pulse tracking-widest">ESTABLISHING COMMAND UPLINK...</div>;
   if (error) return (

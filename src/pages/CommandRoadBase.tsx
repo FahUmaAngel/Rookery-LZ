@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/Navbar";
 import { SwedenMap } from "@/components/SwedenMap";
 import { type Airbase } from "@/data/mockData";
 import { StatusBadge } from "@/components/StatusBadge";
 import { MapPin, Calendar, Truck } from "lucide-react";
 import { api } from "@/lib/api";
+import { useSimRefresh } from "@/hooks/use-sim-refresh";
 
 const navItems = [
   { label: "Overview", path: "/command" },
@@ -19,12 +20,15 @@ export default function CommandRoadBase() {
   const [airbasesData, setAirbasesData] = useState<Airbase[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const refetchData = useCallback(() => {
     api.getAirbases().then(data => {
       setAirbasesData(data);
       setLoading(false);
     });
   }, []);
+
+  useEffect(() => { refetchData(); }, [refetchData]);
+  useSimRefresh(refetchData);
 
   const roadBases = airbasesData.filter((b) => b.level === "reservbas");
 

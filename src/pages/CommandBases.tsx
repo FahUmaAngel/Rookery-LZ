@@ -4,8 +4,9 @@ import { baseLevelLabel } from "@/data/mockData";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { api } from "@/lib/api";
+import { useSimRefresh } from "@/hooks/use-sim-refresh";
 import type { Airbase } from "@/data/mockData";
 
 const navItems = [
@@ -20,12 +21,15 @@ export default function CommandBases() {
   const [airbasesData, setAirbasesData] = useState<Airbase[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const refetchData = useCallback(() => {
     api.getAirbases().then(data => {
       setAirbasesData(data);
       setLoading(false);
     });
   }, []);
+
+  useEffect(() => { refetchData(); }, [refetchData]);
+  useSimRefresh(refetchData);
 
   if (loading) return <div className="p-6 font-mono text-muted-foreground">LOADING TACTICAL DATA...</div>;
 

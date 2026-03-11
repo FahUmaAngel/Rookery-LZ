@@ -3,15 +3,16 @@ import { Navbar } from "@/components/Navbar";
 import { baseLevelLabel } from "@/data/mockData";
 import { AlertTriangle, Shield, Radio, PhoneCall } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { api } from "@/lib/api";
+import { useSimRefresh } from "@/hooks/use-sim-refresh";
 
 export default function LocalEmergency() {
   const { id } = useParams<{ id: string }>();
   const [base, setBase] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const refetchData = useCallback(() => {
     if (id) {
       api.getAirbaseById(id).then(data => {
         setBase(data);
@@ -19,6 +20,9 @@ export default function LocalEmergency() {
       });
     }
   }, [id]);
+
+  useEffect(() => { refetchData(); }, [refetchData]);
+  useSimRefresh(refetchData);
 
   if (loading) {
     return (
