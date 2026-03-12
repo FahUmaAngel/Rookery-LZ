@@ -5,6 +5,16 @@ import { type Airbase } from "@/data/mockData";
 import { StatusBadge } from "@/components/StatusBadge";
 import { MapPin, Calendar, Truck } from "lucide-react";
 import { api } from "@/lib/api";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const navItems = [
   { label: "Overview", path: "/command" },
@@ -19,6 +29,13 @@ export default function CommandRoadBase() {
   const [airbasesData, setAirbasesData] = useState<Airbase[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Dialog States
+  const [activeModal, setActiveModal] = useState<"relocate" | "assign" | "schedule" | "create" | null>(null);
+
+  // Form States
+  const [formData, setFormData] = useState<Partial<Airbase>>({});
+
+
   useEffect(() => {
     api.getAirbases().then(data => {
       setAirbasesData(data);
@@ -27,6 +44,45 @@ export default function CommandRoadBase() {
   }, []);
 
   const roadBases = airbasesData.filter((b) => b.level === "reservbas");
+
+  const handleOpenModal = (modalType: "relocate" | "assign" | "schedule", base: Airbase) => {
+    setSelected(base);
+    setFormData(base);
+    setActiveModal(modalType);
+  };
+
+  const handleActionSubmit = async () => {
+    if (!selected) return;
+    try {
+      const updatedBase = await api.updateAirbase(selected.id, formData);
+      setAirbasesData((prev) =>
+        prev.map((b) => (b.id === selected.id ? { ...b, ...(updatedBase as Partial<Airbase>) } : b))
+      );
+      setSelected(null);
+      setActiveModal(null);
+    } catch (error) {
+      console.error("Failed to update airbase:", error);
+    }
+  };
+
+  const handleCreateSubmit = async () => {
+    try {
+      const newBase = await api.createAirbase({
+        ...formData,
+        level: "reservbas",
+        status: "active",
+        aircraftCount: formData.aircraftCount || 0,
+        personnelCount: formData.personnelCount || 0,
+        fuelLevel: formData.fuelLevel || 100,
+        location: formData.location || "Unknown Coordinates",
+      });
+      setAirbasesData((prev) => [...prev, newBase as Airbase]);
+      setActiveModal(null);
+      setFormData({});
+    } catch (error) {
+      console.error("Failed to create airbase:", error);
+    }
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid">
@@ -76,13 +132,22 @@ export default function CommandRoadBase() {
                 </div>
 
                 <div className="flex gap-2">
-                  <button className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-accent/30 bg-accent/10 font-mono text-[10px] text-accent tracking-wider hover:bg-accent/20 transition-colors">
+                  <button 
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-accent/30 bg-accent/10 font-mono text-[10px] text-accent tracking-wider hover:bg-accent/20 transition-colors"
+                    onClick={(e) => { e.stopPropagation(); handleOpenModal("relocate", base); }}
+                  >
                     <MapPin className="h-3 w-3" /> RELOCATE
                   </button>
-                  <button className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-border bg-secondary font-mono text-[10px] text-muted-foreground tracking-wider hover:text-foreground transition-colors">
+                  <button 
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-border bg-secondary font-mono text-[10px] text-muted-foreground tracking-wider hover:text-foreground transition-colors"
+                    onClick={(e) => { e.stopPropagation(); handleOpenModal("assign", base); }}
+                  >
                     <Truck className="h-3 w-3" /> ASSIGN RESOURCES
                   </button>
-                  <button className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-border bg-secondary font-mono text-[10px] text-muted-foreground tracking-wider hover:text-foreground transition-colors">
+                  <button 
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-border bg-secondary font-mono text-[10px] text-muted-foreground tracking-wider hover:text-foreground transition-colors"
+                    onClick={(e) => { e.stopPropagation(); handleOpenModal("schedule", base); }}
+                  >
                     <Calendar className="h-3 w-3" /> SCHEDULE
                   </button>
                 </div>
@@ -90,11 +155,126 @@ export default function CommandRoadBase() {
             ))}
           </div>
 
-          <button className="mt-4 w-full py-3 rounded-lg border border-dashed border-accent/30 font-mono text-xs text-accent tracking-wider hover:bg-accent/10 transition-colors">
+          <button 
+            className="mt-4 w-full py-3 rounded-lg border border-dashed border-accent/30 font-mono text-xs text-accent tracking-wider hover:bg-accent/10 transition-colors"
+            onClick={() => { setFormData({}); setActiveModal("create"); }}
+          >
             + ACTIVATE NEW ROAD BASE
           </button>
         </div>
       </div>
+
+      {/* Modals */}
+      <Dialog open={activeModal !== null} onOpenChange={(open) => !open && setActiveModal(null)}>
+        <DialogContent className="sm:max-w-[425px] bg-card border-border">
+          <DialogHeader>
+            <DialogTitle className="font-mono text-xl tracking-wider uppercase">
+              {activeModal === "relocate" && "Relocate Road Base"}
+              {activeModal === "assign" && "Assign Resources"}
+              {activeModal === "schedule" && "Schedule Operations"}
+              {activeModal === "create" && "Activate New Road Base"}
+            </DialogTitle>
+            <DialogDescription className="font-mono text-xs text-muted-foreground">
+              {activeModal === "create" ? "Enter details to establish a new dispersed operating location." : `Updating configuration for ${selected?.name || 'unit'}.`}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4 pt-6">
+            {(activeModal === "relocate" || activeModal === "create") && (
+              <>
+                {activeModal === "create" && (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="name" className="text-xs font-mono uppercase text-muted-foreground">Base Name / Callsign</Label>
+                    <Input
+                      id="name"
+                      className="bg-secondary/50 border-border font-mono text-sm"
+                      value={formData.name || ''}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="e.g. ALPHA-1"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="location" className="text-xs font-mono uppercase text-muted-foreground">New Coordinates / Location</Label>
+                  <Input
+                    id="location"
+                    className="bg-secondary/50 border-border font-mono text-sm"
+                    value={formData.location || ''}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    placeholder="59°19'46N 18°04'07E"
+                  />
+                </div>
+              </>
+            )}
+
+            {(activeModal === "assign" || activeModal === "create") && (
+              <div className="grid grid-cols-3 gap-4">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="aircraftCount" className="text-xs font-mono uppercase text-muted-foreground">Aircraft</Label>
+                  <Input
+                    id="aircraftCount"
+                    type="number"
+                    className="bg-secondary/50 border-border font-mono text-sm"
+                    value={formData.aircraftCount || 0}
+                    onChange={(e) => setFormData({ ...formData, aircraftCount: Number(e.target.value) })}
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="personnelCount" className="text-xs font-mono uppercase text-muted-foreground">Personnel</Label>
+                  <Input
+                    id="personnelCount"
+                    type="number"
+                    className="bg-secondary/50 border-border font-mono text-sm"
+                    value={formData.personnelCount || 0}
+                    onChange={(e) => setFormData({ ...formData, personnelCount: Number(e.target.value) })}
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="fuelLevel" className="text-xs font-mono uppercase text-muted-foreground">Fuel (%)</Label>
+                  <Input
+                    id="fuelLevel"
+                    type="number"
+                    max={100}
+                    min={0}
+                    className="bg-secondary/50 border-border font-mono text-sm"
+                    value={formData.fuelLevel || 0}
+                    onChange={(e) => setFormData({ ...formData, fuelLevel: Number(e.target.value) })}
+                  />
+                </div>
+              </div>
+            )}
+
+            {activeModal === "schedule" && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="scheduleInfo" className="text-xs font-mono uppercase text-muted-foreground">Operational Window</Label>
+                <Input
+                  id="scheduleInfo"
+                  type="datetime-local"
+                  className="bg-secondary/50 border-border font-mono text-sm"
+                  /* Mocked form data to avoid schema restructuring on demo */
+                  onChange={() => {}} 
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-3 mt-4">
+            <Button
+              variant="outline"
+              className="font-mono text-xs uppercase"
+              onClick={() => setActiveModal(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="font-mono text-xs uppercase bg-accent text-accent-foreground hover:bg-accent/90"
+              onClick={activeModal === "create" ? handleCreateSubmit : handleActionSubmit}
+            >
+              Confirm / Execute
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

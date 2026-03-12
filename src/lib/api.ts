@@ -7,4 +7,14 @@ export const api = {
     getIncidents: () => fetch(`${API_URL}/incidents`).then(res => res.json()),
     getWarehouse: () => fetch(`${API_URL}/warehouse`).then(res => res.json()),
     getSchedule: () => fetch(`${API_URL}/schedule`).then(res => res.json()),
+    updateAirbase: async (id: string, data: Partial<any>) => {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve({ id, ...data }), 500); // Simulate network delay
+      });
+    },
+    createAirbase: async (data: Partial<any>) => {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve({ id: `b-road-${Date.now()}`, ...data }), 500);
+      });
+    }
 };
