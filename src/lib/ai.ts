@@ -87,5 +87,23 @@ export const aiCommandService = {
     }`;
     const prompt = `Order: "${command}". Available bases: ${JSON.stringify(basesList)}`;
     return callOpenRouter(sysPrompt, prompt);
+  },
+
+  analyzeCyberThreat: async (threat: any) => {
+    const sysPrompt = `You are a Swedish military cybersecurity AI analyst (CERT-SE). 
+    Analyze the incoming cyber threat report and provide a structured tactical assessment.
+    Focus on military network defense, Swedish Armed Forces systems, and NATO cyber doctrine.
+    Output ONLY JSON in format:
+    {
+      "threatActor": "Likely threat actor or APT group name (e.g. APT28, Sandworm, Unknown State Actor)",
+      "confidence": "low" | "medium" | "high",
+      "attackVector": "Brief explanation of attack method and entry point",
+      "immediateActions": ["Action 1", "Action 2", "Action 3"],
+      "countermeasure": "Primary recommended countermeasure",
+      "estimatedImpact": "Brief assessment of potential damage if unmitigated",
+      "iocSummary": "2-3 key Indicators of Compromise to watch for"
+    }`;
+    const prompt = `Analyze this cyber threat: ${JSON.stringify(threat)}`;
+    return callOpenRouter(sysPrompt, prompt);
   }
 };

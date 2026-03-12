@@ -13,6 +13,8 @@ const navItems = [
   { label: "Bases", path: "/command/bases" },
   { label: "Aircraft", path: "/command/aircraft" },
   { label: "Road Base", path: "/command/roadbase" },
+  { label: "Cyber", path: "/command/cyber" },
+  { label: "Audit Log", path: "/command/audit" },
   { label: "Incidents", path: "/command/incidents" },
 ];
 
@@ -22,7 +24,7 @@ export default function CommandBases() {
 
   useEffect(() => {
     api.getAirbases().then(data => {
-      setAirbasesData(data);
+      setAirbasesData(data as Airbase[]);
       setLoading(false);
     });
   }, []);

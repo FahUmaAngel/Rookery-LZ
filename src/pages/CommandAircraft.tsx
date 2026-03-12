@@ -2,28 +2,31 @@ import { Navbar } from "@/components/Navbar";
 import { AircraftCard } from "@/components/AircraftCard";
 import { AircraftDetailDialog } from "@/components/AircraftDetailDialog";
 import { aircraft, type Aircraft } from "@/data/mockData";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
-import type { Aircraft } from "@/data/mockData";
 
 const navItems = [
   { label: "Overview", path: "/command" },
   { label: "Bases", path: "/command/bases" },
   { label: "Aircraft", path: "/command/aircraft" },
   { label: "Road Base", path: "/command/roadbase" },
+  { label: "Cyber", path: "/command/cyber" },
+  { label: "Audit Log", path: "/command/audit" },
   { label: "Incidents", path: "/command/incidents" },
 ];
 
 type FilterType = "all" | "operational" | "maintenance" | "in-transit" | "grounded";
 
 export default function CommandAircraft() {
+  const [aircraftData, setAircraftData] = useState<Aircraft[]>(aircraft);
+  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterType>("all");
   const [selectedAircraft, setSelectedAircraft] = useState<Aircraft | null>(null);
 
   useEffect(() => {
     api.getAircraft().then(data => {
-      setAircraftData(data);
+      setAircraftData(data as Aircraft[]);
       setLoading(false);
     });
   }, []);

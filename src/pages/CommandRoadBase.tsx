@@ -24,6 +24,8 @@ const navItems = [
   { label: "Bases", path: "/command/bases" },
   { label: "Aircraft", path: "/command/aircraft" },
   { label: "Road Base", path: "/command/roadbase" },
+  { label: "Cyber", path: "/command/cyber" },
+  { label: "Audit Log", path: "/command/audit" },
   { label: "Incidents", path: "/command/incidents" },
 ];
 

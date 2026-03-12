@@ -10,6 +10,8 @@ const navItems = [
   { label: "Bases", path: "/command/bases" },
   { label: "Aircraft", path: "/command/aircraft" },
   { label: "Road Base", path: "/command/roadbase" },
+  { label: "Cyber", path: "/command/cyber" },
+  { label: "Audit Log", path: "/command/audit" },
   { label: "Incidents", path: "/command/incidents" },
 ];
 
@@ -22,7 +24,7 @@ export default function Command() {
   useEffect(() => {
     api.getAirbases()
       .then(data => {
-        setAirbases(data);
+        setAirbases(data as Airbase[]);
         setLoading(false);
       })
       .catch(err => {
@@ -52,6 +54,22 @@ export default function Command() {
   const degraded = airbases.filter((b) => b.status === "degraded").length;
   const offline = airbases.filter((b) => b.status === "offline").length;
   const totalAircraft = airbases.reduce((s, b) => s + b.aircraftCount, 0);
+
+  const AUDIT_SEVERITY_COLOR: Record<string, string> = {
+    info: "text-blue-400",
+    warning: "text-amber-400",
+    critical: "text-red-400",
+  };
+
+  const ACTION_COLOR: Record<string, string> = {
+    relocate: "border-amber-700/50 text-amber-400",
+    create: "border-green-700/50 text-green-400",
+    assign: "border-blue-700/50 text-blue-400",
+    schedule: "border-purple-700/50 text-purple-400",
+    login: "border-gray-700/50 text-gray-400",
+    ai_query: "border-primary/40 text-primary",
+    alert_ack: "border-red-700/50 text-red-400",
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid">
