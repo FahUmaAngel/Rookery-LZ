@@ -3,8 +3,9 @@ import { Navbar } from "@/components/Navbar";
 import { SwedenMap } from "@/components/SwedenMap";
 import { type Airbase } from "@/data/mockData";
 import { StatusBadge } from "@/components/StatusBadge";
-import { MapPin, Calendar, Truck } from "lucide-react";
+import { MapPin, Calendar, Truck, Sparkles, Send, ShieldAlert } from "lucide-react";
 import { api } from "@/lib/api";
+import { aiCommandService } from "@/lib/ai";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +35,14 @@ export default function CommandRoadBase() {
 
   // Form States
   const [formData, setFormData] = useState<Partial<Airbase>>({});
-
+  
+  // AI States
+  const [isAILoading, setIsAILoading] = useState(false);
+  const [aiReasoning, setAiReasoning] = useState<string | null>(null);
+  
+  // Chat States
+  const [chatInput, setChatInput] = useState("");
+  const [chatResponse, setChatResponse] = useState<string | null>(null);
 
   useEffect(() => {
     api.getAirbases().then(data => {
@@ -49,6 +57,7 @@ export default function CommandRoadBase() {
     setSelected(base);
     setFormData(base);
     setActiveModal(modalType);
+    setAiReasoning(null);
   };
 
   const handleActionSubmit = async () => {
@@ -79,9 +88,82 @@ export default function CommandRoadBase() {
       setAirbasesData((prev) => [...prev, newBase as Airbase]);
       setActiveModal(null);
       setFormData({});
+      setAiReasoning(null);
     } catch (error) {
       console.error("Failed to create airbase:", error);
     }
+  };
+
+  // AI Handlers
+  const handleAILocation = async () => {
+    setIsAILoading(true);
+    try {
+      const res = await aiCommandService.suggestRelocation(formData.name || selected?.name || "Unknown", airbasesData.map(b => b.location));
+      setFormData(prev => ({ ...prev, location: res.location }));
+      setAiReasoning(res.reason);
+    } catch(e) {
+      console.error(e);
+    }
+    setIsAILoading(false);
+  };
+
+  const handleAIResources = async () => {
+    setIsAILoading(true);
+    try {
+      const res = await aiCommandService.suggestResources(selected?.name || "Unknown Base", formData);
+      setFormData(prev => ({ 
+        ...prev, 
+        aircraftCount: res.aircraftCount, 
+        personnelCount: res.personnelCount,
+        fuelLevel: res.fuelLevel 
+      }));
+      setAiReasoning(res.reason);
+    } catch(e) {
+      console.error(e);
+    }
+    setIsAILoading(false);
+  };
+
+  const handleAISchedule = async () => {
+    setIsAILoading(true);
+    try {
+      const res = await aiCommandService.evaluateSchedule(selected?.name || "Unknown Base");
+      // Format to datetime-local expected string
+      const dateString = new Date(res.scheduleStart).toISOString().slice(0, 16);
+      setFormData(prev => ({ ...prev, scheduleInfo: dateString }));
+      setAiReasoning(res.reason);
+    } catch(e) {
+      console.error(e);
+    }
+    setIsAILoading(false);
+  };
+
+  const handleChatSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatInput.trim()) return;
+    
+    setIsAILoading(true);
+    setChatResponse(null);
+    try {
+      const res = await aiCommandService.processNaturalLanguageCommand(chatInput, airbasesData);
+      setChatResponse(res.chatResponse);
+      
+      const targetBase = airbasesData.find(b => b.id === res.targetBaseId);
+      
+      if (res.intent !== "unknown" && res.intent !== "create" && targetBase) {
+         setSelected(targetBase);
+         setFormData({...targetBase, ...res.parameters});
+         setActiveModal(res.intent as any);
+      } else if (res.intent === "create") {
+         setFormData({...res.parameters});
+         setActiveModal("create");
+      }
+      setChatInput("");
+    } catch(e) {
+      console.error(e);
+      setChatResponse("System error connecting to AI.");
+    }
+    setIsAILoading(false);
   };
 
   return (
@@ -157,10 +239,40 @@ export default function CommandRoadBase() {
 
           <button 
             className="mt-4 w-full py-3 rounded-lg border border-dashed border-accent/30 font-mono text-xs text-accent tracking-wider hover:bg-accent/10 transition-colors"
-            onClick={() => { setFormData({}); setActiveModal("create"); }}
+            onClick={() => { setFormData({}); setActiveModal("create"); setAiReasoning(null); }}
           >
             + ACTIVATE NEW ROAD BASE
           </button>
+          
+          {/* Tactical AI NLP Interface */}
+          <div className="mt-8 border border-border bg-card rounded-lg p-4 relative overflow-hidden">
+             <div className="absolute top-0 right-0 p-2 opacity-10">
+               <ShieldAlert className="h-24 w-24" />
+             </div>
+             <h3 className="font-mono text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+               <Sparkles className="h-4 w-4 text-accent" /> TACTICAL ASSISTANT
+             </h3>
+             <p className="font-mono text-[10px] text-muted-foreground mb-4">Command road bases using natural intelligence.</p>
+             
+             {chatResponse && (
+               <div className="mb-4 p-3 rounded bg-secondary border-l-2 border-accent text-xs font-mono text-foreground">
+                 {chatResponse}
+               </div>
+             )}
+             
+             <form onSubmit={handleChatSubmit} className="flex gap-2 relative z-10">
+                <Input 
+                  className="bg-background border-border font-mono text-sm" 
+                  placeholder="e.g. Relocate ALPHA-1 to safe coordinates"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  disabled={isAILoading}
+                />
+                <Button type="submit" disabled={isAILoading || !chatInput.trim()} className="bg-accent text-accent-foreground">
+                  {isAILoading ? '...' : <Send className="h-4 w-4" />}
+                </Button>
+             </form>
+          </div>
         </div>
       </div>
 
@@ -194,8 +306,13 @@ export default function CommandRoadBase() {
                     />
                   </div>
                 )}
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="location" className="text-xs font-mono uppercase text-muted-foreground">New Coordinates / Location</Label>
+                <div className="flex flex-col gap-2 relative">
+                  <div className="flex justify-between items-center mb-1">
+                    <Label htmlFor="location" className="text-xs font-mono uppercase text-muted-foreground">New Coordinates / Location</Label>
+                    <Button variant="ghost" size="sm" onClick={handleAILocation} disabled={isAILoading} className="h-6 text-[10px] text-accent flex items-center gap-1.5 font-mono px-2 py-0 border border-accent/30 bg-accent/5 hover:bg-accent/20">
+                      <Sparkles className="h-3 w-3" /> {isAILoading ? 'ANALYZING...' : 'AUTO-SUGGEST'}
+                    </Button>
+                  </div>
                   <Input
                     id="location"
                     className="bg-secondary/50 border-border font-mono text-sm"
@@ -208,52 +325,74 @@ export default function CommandRoadBase() {
             )}
 
             {(activeModal === "assign" || activeModal === "create") && (
-              <div className="grid grid-cols-3 gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="aircraftCount" className="text-xs font-mono uppercase text-muted-foreground">Aircraft</Label>
-                  <Input
-                    id="aircraftCount"
-                    type="number"
-                    className="bg-secondary/50 border-border font-mono text-sm"
-                    value={formData.aircraftCount || 0}
-                    onChange={(e) => setFormData({ ...formData, aircraftCount: Number(e.target.value) })}
-                  />
+              <div className="flex flex-col gap-3">
+                <div className="flex justify-end mb-1">
+                    <Button variant="ghost" size="sm" onClick={handleAIResources} disabled={isAILoading} className="h-6 text-[10px] text-accent flex items-center gap-1.5 font-mono px-2 py-0 border border-accent/30 bg-accent/5 hover:bg-accent/20">
+                      <Sparkles className="h-3 w-3" /> {isAILoading ? 'OPTIMIZING...' : 'AI OPTIMIZE'}
+                    </Button>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="personnelCount" className="text-xs font-mono uppercase text-muted-foreground">Personnel</Label>
-                  <Input
-                    id="personnelCount"
-                    type="number"
-                    className="bg-secondary/50 border-border font-mono text-sm"
-                    value={formData.personnelCount || 0}
-                    onChange={(e) => setFormData({ ...formData, personnelCount: Number(e.target.value) })}
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="fuelLevel" className="text-xs font-mono uppercase text-muted-foreground">Fuel (%)</Label>
-                  <Input
-                    id="fuelLevel"
-                    type="number"
-                    max={100}
-                    min={0}
-                    className="bg-secondary/50 border-border font-mono text-sm"
-                    value={formData.fuelLevel || 0}
-                    onChange={(e) => setFormData({ ...formData, fuelLevel: Number(e.target.value) })}
-                  />
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="aircraftCount" className="text-xs font-mono uppercase text-muted-foreground">Aircraft</Label>
+                    <Input
+                      id="aircraftCount"
+                      type="number"
+                      className="bg-secondary/50 border-border font-mono text-sm"
+                      value={formData.aircraftCount || 0}
+                      onChange={(e) => setFormData({ ...formData, aircraftCount: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="personnelCount" className="text-xs font-mono uppercase text-muted-foreground">Personnel</Label>
+                    <Input
+                      id="personnelCount"
+                      type="number"
+                      className="bg-secondary/50 border-border font-mono text-sm"
+                      value={formData.personnelCount || 0}
+                      onChange={(e) => setFormData({ ...formData, personnelCount: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="fuelLevel" className="text-xs font-mono uppercase text-muted-foreground">Fuel (%)</Label>
+                    <Input
+                      id="fuelLevel"
+                      type="number"
+                      max={100}
+                      min={0}
+                      className="bg-secondary/50 border-border font-mono text-sm"
+                      value={formData.fuelLevel || 0}
+                      onChange={(e) => setFormData({ ...formData, fuelLevel: Number(e.target.value) })}
+                    />
+                  </div>
                 </div>
               </div>
             )}
 
             {activeModal === "schedule" && (
               <div className="flex flex-col gap-2">
-                <Label htmlFor="scheduleInfo" className="text-xs font-mono uppercase text-muted-foreground">Operational Window</Label>
+                <div className="flex justify-between items-center mb-1">
+                  <Label htmlFor="scheduleInfo" className="text-xs font-mono uppercase text-muted-foreground">Operational Window</Label>
+                  <Button variant="ghost" size="sm" onClick={handleAISchedule} disabled={isAILoading} className="h-6 text-[10px] text-accent flex items-center gap-1.5 font-mono px-2 py-0 border border-accent/30 bg-accent/5 hover:bg-accent/20">
+                    <Sparkles className="h-3 w-3" /> {isAILoading ? 'COMPUTING...' : 'PREDICT SAFE WINDOW'}
+                  </Button>
+                </div>
                 <Input
                   id="scheduleInfo"
                   type="datetime-local"
                   className="bg-secondary/50 border-border font-mono text-sm"
-                  /* Mocked form data to avoid schema restructuring on demo */
-                  onChange={() => {}} 
+                  /* Formdata value bound for visual effect */
+                  value={(formData as any).scheduleInfo || ''}
+                  onChange={(e) => setFormData({ ...formData, scheduleInfo: e.target.value } as any)} 
                 />
+              </div>
+            )}
+            
+            {aiReasoning && (
+              <div className="mt-2 p-3 rounded border border-accent/30 bg-accent/5">
+                <p className="font-mono text-xs text-accent">
+                  <span className="font-bold flex items-center gap-1 mb-1"><Sparkles className="h-3 w-3" /> Tactical AI Logic:</span>
+                  {aiReasoning}
+                </p>
               </div>
             )}
           </div>

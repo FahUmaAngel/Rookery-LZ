@@ -1,0 +1,73 @@
+const OPENROUTER_API_KEY = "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";
+
+async function callOpenRouter(systemPrompt: string, userPrompt: string) {
+  try {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "openai/gpt-4o-mini", // fast and reliable for text/json
+        response_format: { type: "json_object" }, // ensure JSON responses
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ]
+      })
+    });
+    
+    const data = await response.json();
+    return JSON.parse(data.choices[0].message.content);
+  } catch (error) {
+    console.error("OpenRouter API Error:", error);
+    throw error;
+  }
+}
+
+export const aiCommandService = {
+  suggestRelocation: async (baseName: string, contextMap: any[]) => {
+    const sysPrompt = `You are a military tactical AI assistant. Suggest a new relocation coordinate for a Swedish Road Base (VäBAS) in a safe zone. 
+    Analyze the current bases context to avoid being too close to other bases or potential threats. Output ONLY JSON in format: 
+    { "location": "String mapping (e.g. 59°19'46N 18°04'07E, deep forest highway, etc)", "reason": "Short tactical reasoning" }`;
+    const prompt = `Suggest relocation for '${baseName}'. Current bases map context: ${JSON.stringify(contextMap)}`;
+    return callOpenRouter(sysPrompt, prompt);
+  },
+
+  suggestResources: async (baseName: string, currentResources: any) => {
+    const sysPrompt = `You are a military logistical AI. The user needs to assign optimal resources to a Road Base.
+    Assess the current baseline resources and predict the optimal balance. Keep fuel > 60, aircraft 4-12, personnel 40-100 based on standard operations. 
+    Output ONLY JSON in format: 
+    { "aircraftCount": number, "personnelCount": number, "fuelLevel": number, "reason": "Short tactical reasoning for the chosen distribution" }`;
+    const prompt = `Optimize resources for '${baseName}'. Current: ${JSON.stringify(currentResources)}`;
+    return callOpenRouter(sysPrompt, prompt);
+  },
+
+  evaluateSchedule: async (baseName: string) => {
+    const sysPrompt = `You are an AI planner. Determine the most optimal 12-hour operational window for a Road Base based on simulated weather, satellite cover, and risk.
+    Output ONLY JSON in format: 
+    { "scheduleStart": "ISO date string starting exactly 4 hours from now", "reason": "Short explanation of weather/risk factors" }`;
+    const prompt = `Schedule next window for '${baseName}'. Current time: ${new Date().toISOString()}`;
+    return callOpenRouter(sysPrompt, prompt);
+  },
+  
+  processNaturalLanguageCommand: async (command: string, basesList: any[]) => {
+    const sysPrompt = `You are an integrated Natural Language tactical assistant.
+    The user will give an order. You must interpret the order and output structured JSON data indicating what UI action to take.
+    Valid actions: "relocate", "assign", "schedule", "create".
+    Extract the intended base name or ID if possible. If you decide the action is valid, generate parameters for the form.
+    Output ONLY JSON format: 
+    {
+      "intent": "relocate" | "assign" | "schedule" | "create" | "unknown",
+      "targetBaseId": "match base id or null",
+      "parameters": {
+        "location": "...", (if relocate)
+        "aircraftCount": num, "personnelCount": num, "fuelLevel": num (if assign)
+      },
+      "chatResponse": "Brief acknowledgement of order interpreted natively."
+    }`;
+    const prompt = `Order: "${command}". Available bases: ${JSON.stringify(basesList)}`;
+    return callOpenRouter(sysPrompt, prompt);
+  }
+};
