@@ -5,12 +5,32 @@ interface SwedenMapProps {
   selectedBaseId?: string;
   onBaseSelect: (base: Airbase) => void;
   airbases: Airbase[];
+  onMapClick?: (x: number, y: number) => void;
+  previewCoordinates?: { x: number, y: number } | null;
 }
 
-export function SwedenMap({ selectedBaseId, onBaseSelect, airbases }: SwedenMapProps) {
+export function SwedenMap({ selectedBaseId, onBaseSelect, airbases, onMapClick, previewCoordinates }: SwedenMapProps) {
+  const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (!onMapClick) return;
+    
+    // Get mouse click relative to SVG viewBox
+    const svg = e.currentTarget;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    
+    // Transform from screen to SVG coordinates
+    const cursorPt = pt.matrixTransform(svg.getScreenCTM()?.inverse());
+    onMapClick(Math.round(cursorPt.x), Math.round(cursorPt.y));
+  };
+
   return (
     <div className="relative h-full w-full flex items-center justify-center p-4">
-      <svg viewBox="0 0 400 500" className="h-full max-h-[600px] w-auto">
+      <svg 
+        viewBox="0 0 400 500" 
+        className={`h-full max-h-[600px] w-auto ${onMapClick ? 'cursor-crosshair' : ''}`}
+        onClick={handleSvgClick}
+      >
         {/* Sweden outline - simplified */}
         <path
           d="M200 20 L230 30 L260 25 L290 40 L310 70 L300 100 L290 90 L280 120 L300 140 L290 160 L270 180 L260 200 L250 220 L240 250 L230 270 L235 290 L245 300 L240 310 L230 320 L220 330 L210 340 L200 350 L195 360 L200 370 L210 380 L220 390 L225 400 L220 410 L210 420 L195 430 L180 435 L170 425 L165 410 L160 400 L155 390 L150 380 L155 370 L165 360 L170 350 L175 340 L170 330 L160 320 L155 310 L150 300 L145 290 L150 270 L155 250 L160 230 L155 210 L150 190 L160 170 L170 150 L175 130 L180 110 L175 90 L180 70 L185 50 L190 35 Z"
@@ -49,9 +69,41 @@ export function SwedenMap({ selectedBaseId, onBaseSelect, airbases }: SwedenMapP
           stroke="hsl(142 50% 42% / 0.3)"
           strokeWidth="1"
         />
+        
+        {/* Ghost Preview Marker for AI/Click Relocation */}
+        {previewCoordinates && (
+          <g className="animate-pulse">
+            <circle
+              cx={previewCoordinates.x}
+              cy={previewCoordinates.y}
+              r="8"
+              fill="none"
+              stroke="hsl(45 92% 50%)"
+              strokeWidth="1.5"
+              strokeDasharray="2 2"
+            />
+            <circle
+              cx={previewCoordinates.x}
+              cy={previewCoordinates.y}
+              r="14"
+              fill="none"
+              stroke="hsl(45 92% 50% / 0.3)"
+              strokeWidth="4"
+            />
+            <text
+              x={previewCoordinates.x + 14}
+              y={previewCoordinates.y + 4}
+              className="fill-accent font-mono text-[9px] tracking-wider"
+              style={{ fontFamily: "JetBrains Mono, monospace", fontSize: "9px" }}
+            >
+              PREVIEW
+            </text>
+          </g>
+        )}
 
         {/* Base markers */}
         {airbases.map((base) => {
+          if (!base.coordinates) return null;
           const isSelected = selectedBaseId === base.id;
           const colorClass = baseLevelColor[base.level];
 

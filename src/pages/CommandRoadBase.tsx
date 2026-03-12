@@ -6,6 +6,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { MapPin, Calendar, Truck, Sparkles, Send, ShieldAlert } from "lucide-react";
 import { api } from "@/lib/api";
 import { aiCommandService } from "@/lib/ai";
+import { useToast } from "@/hooks/use-toast";
+import { Toaster } from "@/components/ui/toaster";
 import {
   Dialog,
   DialogContent,
@@ -36,6 +38,10 @@ export default function CommandRoadBase() {
   // Form States
   const [formData, setFormData] = useState<Partial<Airbase>>({});
   
+  // UX Enhancements States
+  const { toast } = useToast();
+  const [previewCoords, setPreviewCoords] = useState<{x: number, y: number} | null>(null);
+
   // AI States
   const [isAILoading, setIsAILoading] = useState(false);
   const [aiReasoning, setAiReasoning] = useState<string | null>(null);
@@ -46,7 +52,15 @@ export default function CommandRoadBase() {
 
   useEffect(() => {
     api.getAirbases().then(data => {
-      setAirbasesData(data);
+      // Sanitize: filter out any corrupt entries that are missing required fields
+      const safe = (data as Airbase[]).filter(
+        (b) => b && b.id && b.name && b.coordinates && typeof b.coordinates.x === 'number'
+      );
+      // If sanitization removed anything, update localStorage too
+      if (safe.length !== (data as Airbase[]).length) {
+        localStorage.setItem('saab_airbases_data', JSON.stringify(safe));
+      }
+      setAirbasesData(safe);
       setLoading(false);
     });
   }, []);
@@ -58,6 +72,7 @@ export default function CommandRoadBase() {
     setFormData(base);
     setActiveModal(modalType);
     setAiReasoning(null);
+    setPreviewCoords(null);
   };
 
   const handleActionSubmit = async () => {
@@ -67,8 +82,13 @@ export default function CommandRoadBase() {
       setAirbasesData((prev) =>
         prev.map((b) => (b.id === selected.id ? { ...b, ...(updatedBase as Partial<Airbase>) } : b))
       );
+      toast({
+        title: "✅ Protocol Executed",
+        description: `Configuration updated for ${selected.name}`,
+      });
       setSelected(null);
       setActiveModal(null);
+      setPreviewCoords(null);
     } catch (error) {
       console.error("Failed to update airbase:", error);
     }
@@ -78,17 +98,28 @@ export default function CommandRoadBase() {
     try {
       const newBase = await api.createAirbase({
         ...formData,
-        level: "reservbas",
-        status: "active",
+        name: formData.name || "UNNAMED-BASE",
+        level: "reservbas" as const,
+        status: "operational" as const,    // Must be valid BaseStatus
         aircraftCount: formData.aircraftCount || 0,
+        maintenanceCount: 0,               // Required field
         personnelCount: formData.personnelCount || 0,
         fuelLevel: formData.fuelLevel || 100,
         location: formData.location || "Unknown Coordinates",
+        coordinates: previewCoords || { x: 200, y: 300 },
+        runwayStatus: "open" as const,     // Required field
+        incomingAircraft: 0,              // Required field
+        outgoingAircraft: 0,              // Required field
       });
       setAirbasesData((prev) => [...prev, newBase as Airbase]);
+      toast({
+        title: "✅ Base Activated",
+        description: `${(newBase as Airbase).name} is now operational on the network.`,
+      });
       setActiveModal(null);
       setFormData({});
       setAiReasoning(null);
+      setPreviewCoords(null);
     } catch (error) {
       console.error("Failed to create airbase:", error);
     }
@@ -100,9 +131,18 @@ export default function CommandRoadBase() {
     try {
       const res = await aiCommandService.suggestRelocation(formData.name || selected?.name || "Unknown", airbasesData.map(b => b.location));
       setFormData(prev => ({ ...prev, location: res.location }));
+      
+      // Plot the generated X, Y Coordinates back on the map
+      if(res.x && res.y) {
+         setPreviewCoords({ x: res.x, y: res.y });
+         // Automatically sync coords to form data if the user submits without clicking a new one
+         setFormData(prev => ({ ...prev, coordinates: { x: res.x, y: res.y } }));
+      }
+      
       setAiReasoning(res.reason);
     } catch(e) {
       console.error(e);
+      toast({ title: "❌ AI Link Failed", description: "Standard tactical logic offline.", variant: "destructive" });
     }
     setIsAILoading(false);
   };
@@ -166,12 +206,29 @@ export default function CommandRoadBase() {
     setIsAILoading(false);
   };
 
+  const handleMapClick = (x: number, y: number) => {
+    if (activeModal === "relocate" || activeModal === "create") {
+      setPreviewCoords({ x, y });
+      setFormData(prev => ({ 
+        ...prev, 
+        location: `GRID-${x}-${y}`,
+        coordinates: { x, y }
+      }));
+    }
+  };
+
   return (
-    <div className="flex min-h-screen flex-col bg-background tactical-grid">
+    <div className="flex min-h-screen flex-col bg-background tactical-grid relative">
       <Navbar title="Central Command" subtitle="Road Base Planner" items={navItems} />
       <div className="flex flex-1 overflow-hidden">
         <div className="w-1/2 border-r border-border p-2">
-          <SwedenMap selectedBaseId={selected?.id} onBaseSelect={setSelected} airbases={airbasesData} />
+          <SwedenMap 
+            selectedBaseId={selected?.id} 
+            onBaseSelect={setSelected} 
+            airbases={airbasesData} 
+            onMapClick={(activeModal === "relocate" || activeModal === "create") ? handleMapClick : undefined}
+            previewCoordinates={previewCoords}
+          />
         </div>
         <div className="w-1/2 overflow-y-auto p-6">
           <h2 className="font-mono text-lg font-bold tracking-wider text-foreground mb-4">VÄSBASER — ROAD BASES</h2>
@@ -287,7 +344,7 @@ export default function CommandRoadBase() {
               {activeModal === "create" && "Activate New Road Base"}
             </DialogTitle>
             <DialogDescription className="font-mono text-xs text-muted-foreground">
-              {activeModal === "create" ? "Enter details to establish a new dispersed operating location." : `Updating configuration for ${selected?.name || 'unit'}.`}
+              {activeModal === "create" ? "Enter details to establish a new dispersed operating location. Click on the map to set coordinates." : `Updating configuration for ${selected?.name || 'unit'}. Click the map to plot a relocation point.`}
             </DialogDescription>
           </DialogHeader>
 
@@ -414,6 +471,7 @@ export default function CommandRoadBase() {
           </div>
         </DialogContent>
       </Dialog>
+      <Toaster />
     </div>
   );
 }

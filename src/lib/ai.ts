@@ -1,5 +1,17 @@
 const OPENROUTER_API_KEY = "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";
 
+function cleanJsonResponse(rawContent: string): any {
+  // Strip json markdown blocks if the AI includes them accidentally
+  let cleaned = rawContent.replace(/```json/g, "").replace(/```/g, "").trim();
+  // Attempt to find the first '{' and last '}' to prune prefix/suffix remarks
+  const startIdx = cleaned.indexOf('{');
+  const endIdx = cleaned.lastIndexOf('}');
+  if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+    cleaned = cleaned.substring(startIdx, endIdx + 1);
+  }
+  return JSON.parse(cleaned);
+}
+
 async function callOpenRouter(systemPrompt: string, userPrompt: string) {
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -19,7 +31,7 @@ async function callOpenRouter(systemPrompt: string, userPrompt: string) {
     });
     
     const data = await response.json();
-    return JSON.parse(data.choices[0].message.content);
+    return cleanJsonResponse(data.choices[0].message.content);
   } catch (error) {
     console.error("OpenRouter API Error:", error);
     throw error;
@@ -29,8 +41,14 @@ async function callOpenRouter(systemPrompt: string, userPrompt: string) {
 export const aiCommandService = {
   suggestRelocation: async (baseName: string, contextMap: any[]) => {
     const sysPrompt = `You are a military tactical AI assistant. Suggest a new relocation coordinate for a Swedish Road Base (VäBAS) in a safe zone. 
-    Analyze the current bases context to avoid being too close to other bases or potential threats. Output ONLY JSON in format: 
-    { "location": "String mapping (e.g. 59°19'46N 18°04'07E, deep forest highway, etc)", "reason": "Short tactical reasoning" }`;
+    Analyze the current bases context to avoid being too close to other bases or potential threats. 
+    Output ONLY JSON in format: 
+    { 
+      "location": "String mapping (e.g. 59°19'46N 18°04'07E, deep forest highway, etc)", 
+      "x": number (a map coordinate X roughly between 150 and 300 representing geography west-east),
+      "y": number (a map coordinate Y roughly between 50 and 420 representing geography north-south),
+      "reason": "Short tactical reasoning" 
+    }`;
     const prompt = `Suggest relocation for '${baseName}'. Current bases map context: ${JSON.stringify(contextMap)}`;
     return callOpenRouter(sysPrompt, prompt);
   },
