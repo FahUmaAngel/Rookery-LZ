@@ -94,6 +94,7 @@ export function SwedenMap({ selectedBaseId, onBaseSelect, airbases }: SwedenMapP
                   }
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"
+                  className={base.status === "offline" ? "opacity-40" : base.status === "degraded" ? "opacity-80" : ""}
                 />
               )}
               {base.level === "sidobas" && (
@@ -112,6 +113,7 @@ export function SwedenMap({ selectedBaseId, onBaseSelect, airbases }: SwedenMapP
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"
                   rx="2"
+                  className={base.status === "offline" ? "opacity-40" : base.status === "degraded" ? "opacity-80" : ""}
                 />
               )}
               {base.level === "reservbas" && (
@@ -128,6 +130,7 @@ export function SwedenMap({ selectedBaseId, onBaseSelect, airbases }: SwedenMapP
                   }
                   stroke="hsl(220 20% 7%)"
                   strokeWidth="1.5"
+                  className={base.status === "offline" ? "opacity-40" : base.status === "degraded" ? "opacity-80" : ""}
                 />
               )}
 
