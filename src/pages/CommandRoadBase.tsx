@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/Navbar";
 import { SwedenMap } from "@/components/SwedenMap";
 import { type Airbase } from "@/data/mockData";
@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
+import { useSimRefresh } from "@/hooks/use-sim-refresh";
 
 
 export default function CommandRoadBase() {
@@ -44,7 +44,7 @@ export default function CommandRoadBase() {
   const [chatInput, setChatInput] = useState("");
   const [chatResponse, setChatResponse] = useState<string | null>(null);
 
-  useEffect(() => {
+  const refetchData = useCallback(() => {
     api.getAirbases().then(data => {
       // Sanitize: filter out any corrupt entries that are missing required fields
       const safe = (data as Airbase[]).filter(
@@ -58,6 +58,9 @@ export default function CommandRoadBase() {
       setLoading(false);
     });
   }, []);
+
+  useEffect(() => { refetchData(); }, [refetchData]);
+  useSimRefresh(refetchData);
 
   const roadBases = airbasesData.filter((b) => b.level === "reservbas");
 

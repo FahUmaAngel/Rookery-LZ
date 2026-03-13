@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Shield, Bell, Radio, Home } from "lucide-react";
 import { COMMAND_NAV_ITEMS, type NavItem } from "@/lib/navConstants";
+import { SimulationBar } from "@/components/SimulationBar";
 
 interface NavbarProps {
   items?: NavItem[];
@@ -19,18 +20,28 @@ export function Navbar({ items = COMMAND_NAV_ITEMS, title, subtitle }: NavbarPro
         {/* LEFT SECTION: Title & Branding */}
         <div className="flex items-center gap-3 overflow-hidden">
           <div className="w-8 flex justify-center">
-            <Link 
-              to="/command" 
-              className={cn(
-                "p-1.5 transition-colors rounded-md",
-                location.pathname === "/command" 
-                  ? "text-primary bg-primary/10 pointer-events-none" 
-                  : "text-muted-foreground hover:text-primary hover:bg-secondary"
-              )}
-              title="Return to Central Command"
-            >
-              <Home className="h-5 w-5" />
-            </Link>
+            {isBasePage ? (
+              <Link 
+                to="/command" 
+                className="p-1.5 mr-1 text-muted-foreground hover:text-primary hover:bg-secondary transition-colors rounded-md"
+                title="Return to Central Command"
+              >
+                <Home className="h-5 w-5" />
+              </Link>
+            ) : (
+              <Link 
+                to="/command" 
+                className={cn(
+                  "p-1.5 transition-colors rounded-md",
+                  location.pathname === "/command" 
+                    ? "text-primary bg-primary/10 pointer-events-none" 
+                    : "text-muted-foreground hover:text-primary hover:bg-secondary"
+                )}
+                title="Return to Central Command"
+              >
+                <Home className="h-5 w-5" />
+              </Link>
+            )}
           </div>
           
           <Shield className="h-6 w-6 text-primary flex-shrink-0" />
@@ -43,12 +54,12 @@ export function Navbar({ items = COMMAND_NAV_ITEMS, title, subtitle }: NavbarPro
                 {subtitle}
               </p>
             )}
+            </div>
           </div>
-        </div>
 
         {/* CENTER SECTION: Navigation */}
         <nav className="flex items-center gap-1 px-4">
-          {items.map((item) => {
+          {items && items.map((item) => {
             const isActive = location.pathname === item.path;
             return (
               <Link
@@ -68,7 +79,7 @@ export function Navbar({ items = COMMAND_NAV_ITEMS, title, subtitle }: NavbarPro
         </nav>
 
         {/* RIGHT SECTION: Status & Controls */}
-        <div className="flex items-center gap-4 justify-self-end">
+        <div className="flex items-center gap-3 justify-self-end">
           <div className="hidden sm:flex items-center gap-1.5 font-mono text-[10px] text-tactical-green tracking-wider whitespace-nowrap">
             <Radio className="h-3 w-3 animate-pulse-slow" />
             SYSTEM ONLINE
@@ -79,6 +90,7 @@ export function Navbar({ items = COMMAND_NAV_ITEMS, title, subtitle }: NavbarPro
           </button>
         </div>
       </div>
+      <SimulationBar />
     </header>
   );
 }

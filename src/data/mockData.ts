@@ -47,6 +47,7 @@ export interface Incident {
   description: string;
   severity: IncidentSeverity;
   timestamp: string;
+  createdAt?: string;
   resolved: boolean;
 }
 

@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { SimulationProvider } from "@/context/SimulationContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Command from "./pages/Command";
@@ -21,27 +22,29 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/command" element={<Command />} />
-          <Route path="/command/bases" element={<CommandBases />} />
-          <Route path="/command/aircraft" element={<CommandAircraft />} />
-          <Route path="/command/roadbase" element={<CommandRoadBase />} />
-          <Route path="/command/cyber" element={<CommandCyber />} />
-          <Route path="/command/audit" element={<CommandAuditLog />} />
-          <Route path="/command/incidents" element={<CommandIncidents />} />
-          <Route path="/base/:id" element={<LocalBase />} />
-          <Route path="/base/:id/schedule" element={<LocalSchedule />} />
-          <Route path="/base/:id/warehouse" element={<LocalWarehouse />} />
-          <Route path="/base/:id/emergency" element={<LocalEmergency />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <SimulationProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/command" element={<Command />} />
+            <Route path="/command/bases" element={<CommandBases />} />
+            <Route path="/command/aircraft" element={<CommandAircraft />} />
+            <Route path="/command/roadbase" element={<CommandRoadBase />} />
+            <Route path="/command/cyber" element={<CommandCyber />} />
+            <Route path="/command/audit" element={<CommandAuditLog />} />
+            <Route path="/command/incidents" element={<CommandIncidents />} />
+            <Route path="/base/:id" element={<LocalBase />} />
+            <Route path="/base/:id/schedule" element={<LocalSchedule />} />
+            <Route path="/base/:id/warehouse" element={<LocalWarehouse />} />
+            <Route path="/base/:id/emergency" element={<LocalEmergency />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </SimulationProvider>
   </QueryClientProvider>
 );
 

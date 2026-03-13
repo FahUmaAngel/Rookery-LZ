@@ -3,8 +3,9 @@ import { Navbar } from "@/components/Navbar";
 import { baseLevelLabel } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { Package, Fuel, Crosshair, Wrench, Users, Box, Truck } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { api } from "@/lib/api";
+import { useSimRefresh } from "@/hooks/use-sim-refresh";
 
 const categoryConfig = {
   fuel: { icon: Fuel, label: "FUEL" },
@@ -19,7 +20,7 @@ export default function LocalWarehouse() {
   const [base, setBase] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const refetchData = useCallback(() => {
     if (id) {
       api.getAirbaseById(id).then(data => {
         setBase(data);
@@ -27,6 +28,9 @@ export default function LocalWarehouse() {
       });
     }
   }, [id]);
+
+  useEffect(() => { refetchData(); }, [refetchData]);
+  useSimRefresh(refetchData);
 
   if (loading) {
     return (

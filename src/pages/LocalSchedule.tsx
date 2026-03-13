@@ -3,8 +3,9 @@ import { Navbar } from "@/components/Navbar";
 import { baseLevelLabel } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { Calendar, Plane, Wrench, Truck, Target, Clock } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { api } from "@/lib/api";
+import { useSimRefresh } from "@/hooks/use-sim-refresh";
 
 const eventTypeConfig = {
   arrival: { icon: Plane, color: "text-tactical-green", border: "border-tactical-green/30", bg: "bg-tactical-green/10", label: "ARRIVAL" },
@@ -19,7 +20,7 @@ export default function LocalSchedule() {
   const [base, setBase] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const refetchData = useCallback(() => {
     if (id) {
       api.getAirbaseById(id).then(data => {
         setBase(data);
@@ -27,6 +28,9 @@ export default function LocalSchedule() {
       });
     }
   }, [id]);
+
+  useEffect(() => { refetchData(); }, [refetchData]);
+  useSimRefresh(refetchData);
 
   if (loading) {
     return (

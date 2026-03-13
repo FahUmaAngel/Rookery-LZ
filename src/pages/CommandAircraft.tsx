@@ -1,9 +1,10 @@
 import { Navbar } from "@/components/Navbar";
 import { AircraftCard } from "@/components/AircraftCard";
 import { AircraftDetailDialog } from "@/components/AircraftDetailDialog";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { useSimRefresh } from "@/hooks/use-sim-refresh";
 import type { Aircraft } from "@/data/mockData";
 
 const navItems = [
@@ -23,7 +24,7 @@ export default function CommandAircraft() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const refetchData = useCallback(() => {
     api.getAircraft()
       .then(data => {
         setAircraftData(data as Aircraft[]);
@@ -34,6 +35,9 @@ export default function CommandAircraft() {
         setError("COMMAND UPLINK FAILED. PLEASE ENSURE BACKEND SERVER IS RUNNING ON PORT 3002.");
         setLoading(false);
       });  }, []);
+
+  useEffect(() => { refetchData(); }, [refetchData]);
+  useSimRefresh(refetchData);
 
   if (loading) return <div className="p-6 font-mono text-muted-foreground animate-pulse tracking-widest">ESTABLISHING COMMAND UPLINK...</div>;
   if (error) return (
