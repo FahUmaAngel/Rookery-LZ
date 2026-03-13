@@ -55,7 +55,7 @@ export interface WarehouseItem {
   id: string;
   baseId: string;
   name: string;
-  category: "fuel" | "weapons" | "repair" | "personnel" | "general";
+  category: "consumables" | "parts" | "weapons" | "support" | "personnel" | "tools";
   currentStock: number;
   maxStock: number;
   unit: string;
@@ -320,16 +320,49 @@ export const incidents: Incident[] = [
 ];
 
 export const warehouseItems: WarehouseItem[] = [
-  { id: "wh-1", baseId: "hb-1", name: "JP-8 Aviation Fuel", category: "fuel", currentStock: 82000, maxStock: 100000, unit: "liters" },
-  { id: "wh-2", baseId: "hb-1", name: "RB 99 AMRAAM", category: "weapons", currentStock: 24, maxStock: 48, unit: "units", incomingETA: "2026-03-10", incomingQuantity: 12 },
-  { id: "wh-3", baseId: "hb-1", name: "Engine Spare Parts Kit", category: "repair", currentStock: 8, maxStock: 12, unit: "kits" },
-  { id: "wh-4", baseId: "hb-1", name: "Pilot Flight Suits", category: "personnel", currentStock: 45, maxStock: 60, unit: "sets" },
-  { id: "wh-5", baseId: "hb-1", name: "RB 15F Anti-Ship Missile", category: "weapons", currentStock: 6, maxStock: 16, unit: "units" },
-  { id: "wh-6", baseId: "hb-1", name: "Hydraulic Fluid MIL-PRF-83282", category: "repair", currentStock: 340, maxStock: 500, unit: "liters", incomingETA: "2026-03-09", incomingQuantity: 160 },
-  { id: "wh-7", baseId: "sb-1", name: "JP-8 Aviation Fuel", category: "fuel", currentStock: 18000, maxStock: 40000, unit: "liters", incomingETA: "2026-03-09", incomingQuantity: 15000 },
-  { id: "wh-8", baseId: "sb-1", name: "Tire Assembly Kit", category: "repair", currentStock: 3, maxStock: 8, unit: "kits" },
-  { id: "wh-9", baseId: "rb-1", name: "JP-8 Aviation Fuel", category: "fuel", currentStock: 6000, maxStock: 10000, unit: "liters" },
-  { id: "wh-10", baseId: "rb-1", name: "Camouflage Netting", category: "general", currentStock: 12, maxStock: 20, unit: "sets" },
+  // Huvudbas 1 (hb-1) - Luleå / Kallax - JAS 39C/E, TP 84, TP 100
+  { id: "wh-1", baseId: "hb-1", name: "JP-8 Aviation Fuel", category: "consumables", currentStock: 82000, maxStock: 100000, unit: "liters" },
+  { id: "wh-2", baseId: "hb-1", name: "Hydraulic Fluid MIL-PRF-83282", category: "consumables", currentStock: 340, maxStock: 500, unit: "liters", incomingETA: "2026-03-09", incomingQuantity: 160 },
+  { id: "wh-3", baseId: "hb-1", name: "Nitrogen Gas Cylinders", category: "consumables", currentStock: 45, maxStock: 50, unit: "cylinders" },
+  { id: "wh-4", baseId: "hb-1", name: "RM12 Engine Spare Parts Kit", category: "parts", currentStock: 8, maxStock: 12, unit: "kits" },
+  { id: "wh-5", baseId: "hb-1", name: "JAS 39 Main Landing Gear Assembly", category: "parts", currentStock: 2, maxStock: 4, unit: "units" },
+  { id: "wh-6", baseId: "hb-1", name: "Erieye Radar Component Spares", category: "parts", currentStock: 1, maxStock: 2, unit: "kits" },
+  { id: "wh-7", baseId: "hb-1", name: "T56 Turboprop Spares (TP 84)", category: "parts", currentStock: 4, maxStock: 6, unit: "kits" },
+  { id: "wh-8", baseId: "hb-1", name: "RB 99 AMRAAM", category: "weapons", currentStock: 24, maxStock: 48, unit: "units", incomingETA: "2026-03-10", incomingQuantity: 12 },
+  { id: "wh-9", baseId: "hb-1", name: "RB 15F Anti-Ship Missile", category: "weapons", currentStock: 6, maxStock: 16, unit: "units" },
+  { id: "wh-10", baseId: "hb-1", name: "27mm Mauser BK-27 Ammunition", category: "weapons", currentStock: 4500, maxStock: 10000, unit: "rounds" },
+  { id: "wh-11", baseId: "hb-1", name: "Tow Tractor (Electric)", category: "support", currentStock: 3, maxStock: 5, unit: "units" },
+  { id: "wh-12", baseId: "hb-1", name: "Mobile Ground Power Unit (GPU)", category: "support", currentStock: 4, maxStock: 6, unit: "units" },
+  { id: "wh-13", baseId: "hb-1", name: "Pilot Flight Suits (Standard)", category: "personnel", currentStock: 45, maxStock: 60, unit: "sets" },
+  { id: "wh-14", baseId: "hb-1", name: "Aircraft Diagnostic Terminal", category: "tools", currentStock: 5, maxStock: 5, unit: "units" },
+
+  // Huvudbas 2 (hb-2) - Såtenäs - JAS 39E, TP 84
+  { id: "wh-15", baseId: "hb-2", name: "JP-8 Aviation Fuel", category: "consumables", currentStock: 91000, maxStock: 100000, unit: "liters" },
+  { id: "wh-16", baseId: "hb-2", name: "F414G Engine Spare Parts Kit", category: "parts", currentStock: 5, maxStock: 8, unit: "kits" },
+  { id: "wh-17", baseId: "hb-2", name: "RB 98 IRIS-T", category: "weapons", currentStock: 18, maxStock: 32, unit: "units" },
+  { id: "wh-18", baseId: "hb-2", name: "Meteor BVRAAM", category: "weapons", currentStock: 12, maxStock: 24, unit: "units" },
+  { id: "wh-19", baseId: "hb-2", name: "Chaff/Flare Countermeasure Pods", category: "weapons", currentStock: 80, maxStock: 120, unit: "pods" },
+  { id: "wh-20", baseId: "hb-2", name: "Heavy Cargo Loading Ramp (TP 84)", category: "support", currentStock: 2, maxStock: 2, unit: "units" },
+
+  // Sidobas 1 (sb-1) - Ronneby - JAS 39E (transit), HKP 14E
+  { id: "wh-21", baseId: "sb-1", name: "JP-8 Aviation Fuel", category: "consumables", currentStock: 18000, maxStock: 40000, unit: "liters", incomingETA: "2026-03-09", incomingQuantity: 15000 },
+  { id: "wh-22", baseId: "sb-1", name: "RTM322 Engine Spares (HKP 14E)", category: "parts", currentStock: 3, maxStock: 6, unit: "kits" },
+  { id: "wh-23", baseId: "sb-1", name: "NH90 Main Rotor Blade Replacement", category: "parts", currentStock: 1, maxStock: 2, unit: "units" },
+  { id: "wh-24", baseId: "sb-1", name: "T700 Engine Spares (HKP 16)", category: "parts", currentStock: 4, maxStock: 6, unit: "kits" },
+  { id: "wh-25", baseId: "sb-1", name: "Search & Rescue Medical Kits", category: "personnel", currentStock: 15, maxStock: 20, unit: "kits" },
+
+  // Sidobas 2 (sb-2) - Vidsel - JAS 39C
+  { id: "wh-26", baseId: "sb-2", name: "JP-8 Aviation Fuel", category: "consumables", currentStock: 35000, maxStock: 50000, unit: "liters" },
+  { id: "wh-27", baseId: "sb-2", name: "RM12 Engine Spare Parts Kit", category: "parts", currentStock: 2, maxStock: 4, unit: "kits" },
+  { id: "wh-28", baseId: "sb-2", name: "RB 99 AMRAAM", category: "weapons", currentStock: 8, maxStock: 16, unit: "units" },
+  
+  // Reservbas 1 (rb-1) - Väg-bas Alfa - JAS 39C
+  { id: "wh-29", baseId: "rb-1", name: "JP-8 Aviation Fuel", category: "consumables", currentStock: 6000, maxStock: 10000, unit: "liters" },
+  { id: "wh-30", baseId: "rb-1", name: "Engine Oil", category: "consumables", currentStock: 40, maxStock: 100, unit: "liters" },
+  { id: "wh-31", baseId: "rb-1", name: "Mobile Ammunition Loader", category: "support", currentStock: 1, maxStock: 1, unit: "units" },
+  { id: "wh-32", baseId: "rb-1", name: "Camouflage Netting (Woodland)", category: "support", currentStock: 12, maxStock: 20, unit: "sets" },
+  { id: "wh-33", baseId: "rb-1", name: "Field Medical Station Kit", category: "personnel", currentStock: 1, maxStock: 2, unit: "kits" },
+  { id: "wh-34", baseId: "rb-1", name: "Portable Diagnostic Kit", category: "tools", currentStock: 2, maxStock: 2, unit: "units" },
 ];
 
 export const scheduleEvents: ScheduleEvent[] = [

@@ -3,7 +3,8 @@ import time
 import random
 import logging
 import os
-from datetime import datetime
+import uuid
+from datetime import datetime, timedelta
 
 # Setup logging
 logging.basicConfig(
@@ -11,6 +12,7 @@ logging.basicConfig(
     format='%(asctime)s - SIMULATION BOT - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
 
 # Path to the SQLite database
 DB_PATH = os.path.join(os.path.dirname(__file__), "prisma", "dev.db")
@@ -65,15 +67,15 @@ def generate_random_incidents(conn):
 
     title, desc, severity = random.choice(incidents)
     
-    # SQLite datetime format
-    now = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S.000')
+    # Prisma SQLite expects DateTime as milliseconds since epoch (integer)
+    now_ms = int(time.time() * 1000)
 
     cursor.execute(
         """
         INSERT INTO Incident (baseId, title, description, severity, resolved, createdAt)
         VALUES (?, ?, ?, ?, 0, ?)
         """,
-        (base_id, title, desc, severity, now)
+        (base_id, title, desc, severity, now_ms)
     )
     conn.commit()
     logger.warning(f"🚨 INCIDENT at [{name}]: {title} ({severity.upper()})")
@@ -96,6 +98,62 @@ def process_aircraft_maintenance(conn):
     conn.commit()
 
 
+def generate_random_schedule_events(conn):
+    """Randomly generate upcoming operations and inject them into the schedule."""
+    # 15% chance to schedule a new event per interval
+    if random.random() > 0.15:
+        return
+
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, name FROM Airbase")
+    bases = cursor.fetchall()
+    
+    if not bases:
+        return
+
+    base = random.choice(bases)
+    base_id, name = base
+
+    event_templates = [
+        {"type": "delivery", "title": "Ammunition Restock", "desc": "C-130 dropping JP-8 and AIM-120"},
+        {"type": "arrival", "title": "JAS-39 Flight Arrival", "desc": "Rotational shift swap from F21 Luleå"},
+        {"type": "departure", "title": "Recon Sortie", "desc": "Baltic Sea patrol departure flight"},
+        {"type": "exercise", "title": "Base Defense Drill", "desc": "Alert scramble and perimeter defense exercise"},
+        {"type": "maintenance", "title": "Radar Calibration", "desc": "Scheduled maintenance of primary tracking array"}
+    ]
+
+    template = random.choice(event_templates)
+    
+    # Schedule the event between 1 and 6 hours from now
+    now_secs = time.time()
+    hours_from_now = random.randint(1, 6)
+    duration_hours = random.choice([0.5, 1, 2, 4])
+    
+    start_time_secs = now_secs + (hours_from_now * 3600)
+    end_time_secs = start_time_secs + (duration_hours * 3600)
+    
+    event_id = f"evt-sim-{uuid.uuid4().hex[:8]}"
+
+    # SQLite Prisma datetime is stored as epoch milliseconds integer
+    cursor.execute(
+        """
+        INSERT INTO ScheduleEvent (id, baseId, title, description, type, startTime, endTime)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            event_id,
+            base_id, 
+            template["title"], 
+            template["desc"], 
+            template["type"], 
+            int(start_time_secs * 1000), 
+            int(end_time_secs * 1000)
+        )
+    )
+    conn.commit()
+    logger.info(f"📅 SCHEDULED at [{name}]: {template['title']} ({template['type'].upper()}) starting in {hours_from_now} hours.")
+
+
 def main():
     logger.info("Initializing Lookery-LZ Python Simulation Bot...")
     if not os.path.exists(DB_PATH):
@@ -116,6 +174,9 @@ def main():
             
             # 3. Process ongoing maintenance
             process_aircraft_maintenance(conn)
+            
+            # 4. Generate random schedule events
+            generate_random_schedule_events(conn)
 
             conn.close()
             

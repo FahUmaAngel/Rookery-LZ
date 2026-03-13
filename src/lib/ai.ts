@@ -105,5 +105,35 @@ export const aiCommandService = {
     }`;
     const prompt = `Analyze this cyber threat: ${JSON.stringify(threat)}`;
     return callOpenRouter(sysPrompt, prompt);
+  },
+
+  summarizeWarehouse: async (baseName: string, inventory: any[]) => {
+    const sysPrompt = `You are a military logistics tactical AI briefing a Base Commander.
+    Analyze the provided base warehouse inventory. Identify any critical shortages (under 20% capacity) or low stock (under 40% capacity) and create a highly concise tactical briefing.
+    Output ONLY valid JSON in the exact format:
+    {
+      "overallStatus": "Nominal" | "Warning" | "Critical",
+      "shortSummary": "A 2-3 sentence tactical summary of the inventory state. Be direct and concise.",
+      "criticalAlerts": ["Alert 1 (e.g., 'JP-8 fuel is below 20% capacity')", "Alert 2", ...],
+      "actionsRequired": ["Action 1 (e.g., 'Request immediate resupply of AMRAAMs')", "Action 2", ...]
+    }
+    If there are no critical alerts or actions required, return empty arrays for those fields.`;
+    const prompt = `Analyze inventory for base: '${baseName}'. Inventory data: ${JSON.stringify(inventory)}`;
+    return callOpenRouter(sysPrompt, prompt);
+  },
+
+  summarizeSchedule: async (baseName: string, schedule: any[]) => {
+    const sysPrompt = `You are a military tactical AI briefing a Base Commander on the daily operations schedule.
+    Analyze the provided schedule of events for the airbase. Identify tempo issues, bottlenecks (like overlapping maintenance and departures), or security vulnerabilities.
+    Output ONLY valid JSON in the exact format:
+    {
+      "readinessState": "Optimal" | "Strained" | "Vulnerable",
+      "commanderSummary": "A direct 2-3 sentence tactical summary of the day's tempo and potential issues.",
+      "criticalAlerts": ["Alert 1 (e.g., 'Multiple departures during maintenance window')", "Alert 2", ...],
+      "recommendedPostures": ["Posture 1 (e.g., 'Increase apron security during delivery at 14:00')", "Posture 2", ...]
+    }
+    If there are no critical alerts or specific postures needed, return empty arrays.`;
+    const prompt = `Analyze schedule for base: '${baseName}'. Schedule data: ${JSON.stringify(schedule)}`;
+    return callOpenRouter(sysPrompt, prompt);
   }
 };
