@@ -7,14 +7,6 @@ import { api } from "@/lib/api";
 import { useSimRefresh } from "@/hooks/use-sim-refresh";
 import type { Aircraft } from "@/data/mockData";
 
-const navItems = [
-  { label: "Overview", path: "/command" },
-  { label: "Bases", path: "/command/bases" },
-  { label: "Aircraft", path: "/command/aircraft" },
-  { label: "Road Base", path: "/command/roadbase" },
-  { label: "Incidents", path: "/command/incidents" },
-];
-
 type FilterType = "all" | "operational" | "maintenance" | "in-transit" | "grounded";
 
 export default function CommandAircraft() {
@@ -66,7 +58,7 @@ export default function CommandAircraft() {
 
   return (
     <div className="flex h-screen flex-col bg-background tactical-grid">
-      <Navbar title="Central Command" subtitle="Fleet Overview" items={navItems} />
+      <Navbar title="Central Command" subtitle="Fleet Overview" />
       <div className="p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-mono text-lg font-bold tracking-wider text-foreground">FLEET STATUS</h2>

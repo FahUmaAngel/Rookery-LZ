@@ -1,73 +1,45 @@
-# Welcome to your Lovable project
+# Tactical Base Command Dashboard
 
-## Project info
+A modern, reactionary dashboard for managing dispersed operational tactical bases (Väsbaser), aircraft fleet status, and incident tracking, built with React and Vite.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 🚀 Quick Start
 
-## How can I edit this code?
+The application consists of a React frontend and a tactical data backend. Both need to be running for the dashboard to function correctly.
 
-There are several ways of editing your application.
+### Prerequisites
+- Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+### Running Locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
+# Step 1: Clone the repository and navigate to the project directory
 git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
 cd <YOUR_PROJECT_NAME>
 
-# Step 3: Install the necessary dependencies.
+# Step 2: Install dependencies
 npm i
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Step 3: Start the tactical backend server
+# This will start the backend on port 3002
+npx tsx server/index.ts
+
+# Step 4: Open a new terminal window and start the frontend React application
+# This will start the Vite server on port 8080
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
+## 🛠️ Technologies Used
 
 This project is built with:
+- **Vite** - Next Generation Frontend Tooling
+- **TypeScript** - For type-safe code
+- **React** - UI Library
+- **shadcn/ui** - Re-usable components built using Radix UI and Tailwind CSS
+- **Tailwind CSS** - Utility-first CSS framework
+- **Elysia** - Backend API Server (running via bun/tsx)
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## 📁 Project Structure
+- `/src/pages` - Main dashboard views (Command Overview, Aircraft, Bases, Incidents, etc.)
+- `/src/components` - Reusable UI components including the tactical Map and Navbar.
+- `/server` - The backend API that serves mock tactical data to the frontend.
+- `/src/data` - Local mock data structures.

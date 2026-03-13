@@ -6,14 +6,6 @@ import { type Airbase } from "@/data/mockData";
 import { api } from "@/lib/api";
 import { useSimRefresh } from "@/hooks/use-sim-refresh";
 
-const navItems = [
-  { label: "Overview", path: "/command" },
-  { label: "Bases", path: "/command/bases" },
-  { label: "Aircraft", path: "/command/aircraft" },
-  { label: "Road Base", path: "/command/roadbase" },
-  { label: "Incidents", path: "/command/incidents" },
-];
-
 export default function Command() {
   const [selectedBase, setSelectedBase] = useState<Airbase | null>(null);
   const [airbases, setAirbases] = useState<Airbase[]>([]);
@@ -75,7 +67,7 @@ export default function Command() {
 
   return (
     <div className="flex h-screen flex-col bg-background tactical-grid">
-      <Navbar title="Central Command" subtitle="Flygvapnet — Operational Overview" items={navItems} />
+      <Navbar title="Central Command" subtitle="Flygvapnet — Operational Overview" />
 
       {/* Summary bar */}
       <div className="shrink-0 border-b border-border bg-card/50 px-6 py-2 flex items-center gap-6 font-mono text-[10px] tracking-widest">
