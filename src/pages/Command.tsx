@@ -5,7 +5,13 @@ import { BaseStatusCard } from "@/components/BaseStatusCard";
 import { type Airbase } from "@/data/mockData";
 import { api } from "@/lib/api";
 
-
+const navItems = [
+  { label: "Overview", path: "/command" },
+  { label: "Bases", path: "/command/bases" },
+  { label: "Aircraft", path: "/command/aircraft" },
+  { label: "Road Base", path: "/command/roadbase" },
+  { label: "Incidents", path: "/command/incidents" },
+];
 
 export default function Command() {
   const [selectedBase, setSelectedBase] = useState<Airbase | null>(null);
@@ -64,11 +70,11 @@ export default function Command() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background tactical-grid">
-      <Navbar title="Central Command" subtitle="Flygvapnet — Operational Overview" />
+    <div className="flex h-screen flex-col bg-background tactical-grid">
+      <Navbar title="Central Command" subtitle="Flygvapnet — Operational Overview" items={navItems} />
 
       {/* Summary bar */}
-      <div className="border-b border-border bg-card/50 px-6 py-2 flex items-center gap-6 font-mono text-[10px] tracking-widest">
+      <div className="shrink-0 border-b border-border bg-card/50 px-6 py-2 flex items-center gap-6 font-mono text-[10px] tracking-widest">
         <span className="text-muted-foreground">TOTAL BASES: <span className="text-foreground font-bold">{airbases.length}</span></span>
         <span className="text-tactical-green">● {operational} OPERATIONAL</span>
         <span className="text-tactical-amber">● {degraded} DEGRADED</span>
