@@ -157,7 +157,7 @@ export default function LocalBase() {
                     )}>{inc.severity}</span>
                   </div>
                   <p className="font-mono text-xs text-muted-foreground">{inc.description}</p>
-                  <p className="font-mono text-[10px] text-muted-foreground mt-2">{new Date(inc.timestamp).toLocaleString()}</p>
+                  <p className="font-mono text-[10px] text-muted-foreground mt-2">{new Date(inc.createdAt).toLocaleString()}</p>
                 </div>
               ))}
             </div>
@@ -167,8 +167,8 @@ export default function LocalBase() {
           {base.incomingAircraft > 0 && (
             <div className="mt-6">
               <h3 className="font-mono text-xs text-muted-foreground tracking-wider mb-3">INCOMING AIRCRAFT</h3>
-              {baseAircraft.filter(a => a.status === "in-transit").length > 0 ? (
-                baseAircraft.filter(a => a.status === "in-transit").map(ac => (
+              {(base.aircraftTarget || []).length > 0 ? (
+                (base.aircraftTarget || []).map((ac: any) => (
                   <div key={ac.id} className="rounded border border-tactical-blue/30 bg-tactical-blue/5 p-3 mb-2">
                     <div className="flex items-center gap-2">
                       <Plane className="h-3.5 w-3.5 text-tactical-blue" />

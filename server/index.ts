@@ -23,17 +23,32 @@ app
                 },
                 aircraftTarget: true,
                 incidents: true,
+                warehouse: true,
             },
         });
 
-        return bases.map((base: any) => ({
-            ...base,
-            coordinates: { x: base.coordX, y: base.coordY },
-            aircraftCount: base.aircraftAtBase.length,
-            maintenanceCount: base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length,
-            incomingAircraft: base.aircraftTarget.length,
-            outgoingAircraft: base.aircraftAtBase.filter((a: any) => !!a.targetBaseId).length,
-        }));
+        return bases.map((base: any) => {
+            const fuelItems = base.warehouse.filter((item: any) => 
+                item.name.toLowerCase().includes('fuel')
+            );
+            
+            let fuelLevel = base.fuelLevel;
+            if (fuelItems.length > 0) {
+                const current = fuelItems.reduce((acc: number, item: any) => acc + item.currentStock, 0);
+                const max = fuelItems.reduce((acc: number, item: any) => acc + item.maxStock, 0);
+                fuelLevel = Math.round((current / max) * 100);
+            }
+
+            return {
+                ...base,
+                coordinates: { x: base.coordX, y: base.coordY },
+                aircraftCount: base.aircraftAtBase.length,
+                maintenanceCount: base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length,
+                incomingAircraft: base.aircraftTarget.length,
+                outgoingAircraft: base.aircraftAtBase.filter((a: any) => !!a.targetBaseId).length,
+                fuelLevel,
+            };
+        });
     })
     .get('/api/airbases/:id', async ({ params: { id } }) => {
         const base = await prisma.airbase.findUnique({
@@ -51,6 +66,17 @@ app
 
         if (!base) return null;
 
+        const fuelItems = base.warehouse.filter((item: any) => 
+            item.name.toLowerCase().includes('fuel')
+        );
+        
+        let fuelLevel = base.fuelLevel;
+        if (fuelItems.length > 0) {
+            const current = fuelItems.reduce((acc: number, item: any) => acc + item.currentStock, 0);
+            const max = fuelItems.reduce((acc: number, item: any) => acc + item.maxStock, 0);
+            fuelLevel = Math.round((current / max) * 100);
+        }
+
         return {
             ...base,
             coordinates: { x: base.coordX, y: base.coordY },
@@ -58,6 +84,7 @@ app
             maintenanceCount: base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length,
             incomingAircraft: base.aircraftTarget.length,
             outgoingAircraft: base.aircraftAtBase.filter((a: any) => !!a.targetBaseId).length,
+            fuelLevel,
         };
     })
     .get('/api/aircraft', async () => {
