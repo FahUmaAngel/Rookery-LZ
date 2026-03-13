@@ -8,16 +8,6 @@ import { useState, useEffect } from "react";
 import { api } from "@/lib/api";
 import type { Airbase } from "@/data/mockData";
 
-const navItems = [
-  { label: "Overview", path: "/command" },
-  { label: "Bases", path: "/command/bases" },
-  { label: "Aircraft", path: "/command/aircraft" },
-  { label: "Road Base", path: "/command/roadbase" },
-  { label: "Cyber", path: "/command/cyber" },
-  { label: "Audit Log", path: "/command/audit" },
-  { label: "Incidents", path: "/command/incidents" },
-];
-
 export default function CommandBases() {
   const [airbasesData, setAirbasesData] = useState<Airbase[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,7 +23,7 @@ export default function CommandBases() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid">
-      <Navbar title="Central Command" subtitle="Bases Overview" items={navItems} />
+      <Navbar title="Central Command" subtitle="Bases Overview" />
       <div className="p-6">
         <h2 className="font-mono text-lg font-bold tracking-wider text-foreground mb-4">ALL BASES</h2>
         <div className="rounded-lg border border-border bg-card overflow-hidden">

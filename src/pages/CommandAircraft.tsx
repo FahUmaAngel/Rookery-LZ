@@ -6,15 +6,7 @@ import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 
-const navItems = [
-  { label: "Overview", path: "/command" },
-  { label: "Bases", path: "/command/bases" },
-  { label: "Aircraft", path: "/command/aircraft" },
-  { label: "Road Base", path: "/command/roadbase" },
-  { label: "Cyber", path: "/command/cyber" },
-  { label: "Audit Log", path: "/command/audit" },
-  { label: "Incidents", path: "/command/incidents" },
-];
+
 
 type FilterType = "all" | "operational" | "maintenance" | "in-transit" | "grounded";
 
@@ -42,7 +34,7 @@ export default function CommandAircraft() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid">
-      <Navbar title="Central Command" subtitle="Fleet Overview" items={navItems} />
+      <Navbar title="Central Command" subtitle="Fleet Overview" />
       <div className="p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-mono text-lg font-bold tracking-wider text-foreground">FLEET STATUS</h2>

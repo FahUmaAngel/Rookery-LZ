@@ -3,15 +3,7 @@ import { Navbar } from "@/components/Navbar";
 import { mockAuditLog, type AuditLogEntry, type AuditAction } from "@/data/cyberData";
 import { ClipboardList, AlertTriangle, Info, Shield } from "lucide-react";
 
-const navItems = [
-  { label: "Overview", path: "/command" },
-  { label: "Bases", path: "/command/bases" },
-  { label: "Aircraft", path: "/command/aircraft" },
-  { label: "Road Base", path: "/command/roadbase" },
-  { label: "Cyber", path: "/command/cyber" },
-  { label: "Audit Log", path: "/command/audit" },
-  { label: "Incidents", path: "/command/incidents" },
-];
+
 
 const ACTION_COLOR: Record<AuditAction, string> = {
   relocate: "border-amber-700/50 text-amber-400 bg-amber-900/20",
@@ -45,7 +37,7 @@ export default function CommandAuditLog() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid">
-      <Navbar title="Central Command" subtitle="Audit & Activity Log" items={navItems} />
+      <Navbar title="Central Command" subtitle="Audit & Activity Log" />
 
       {/* Stats bar */}
       <div className="border-b border-border bg-card/50 px-6 py-2 flex items-center gap-6 font-mono text-[10px] tracking-widest">

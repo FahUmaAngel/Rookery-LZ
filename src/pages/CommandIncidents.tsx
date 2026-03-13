@@ -5,15 +5,7 @@ import { useState, useEffect } from "react";
 import { api } from "@/lib/api";
 import type { Incident, Airbase } from "@/data/mockData";
 
-const navItems = [
-  { label: "Overview", path: "/command" },
-  { label: "Bases", path: "/command/bases" },
-  { label: "Aircraft", path: "/command/aircraft" },
-  { label: "Road Base", path: "/command/roadbase" },
-  { label: "Cyber", path: "/command/cyber" },
-  { label: "Audit Log", path: "/command/audit" },
-  { label: "Incidents", path: "/command/incidents" },
-];
+
 
 const severityConfig = {
   low: { color: "text-muted-foreground", border: "border-border", bg: "" },
@@ -43,7 +35,7 @@ export default function CommandIncidents() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid">
-      <Navbar title="Central Command" subtitle="Incident Log" items={navItems} />
+      <Navbar title="Central Command" subtitle="Incident Log" />
       <div className="p-6 max-w-4xl mx-auto w-full">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-mono text-lg font-bold tracking-wider text-foreground">INCIDENTS</h2>

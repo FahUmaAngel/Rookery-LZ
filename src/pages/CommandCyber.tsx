@@ -8,14 +8,7 @@ import {
 } from "@/data/cyberData";
 import { Shield, ShieldAlert, Wifi, Bug, Zap, Mail, Activity, Sparkles, AlertTriangle, CheckCircle, Eye } from "lucide-react";
 
-const navItems = [
-  { label: "Overview", path: "/command" },
-  { label: "Bases", path: "/command/bases" },
-  { label: "Aircraft", path: "/command/aircraft" },
-  { label: "Road Base", path: "/command/roadbase" },
-  { label: "Cyber", path: "/command/cyber" },
-  { label: "Incidents", path: "/command/incidents" },
-];
+
 
 const SEVERITY_LABEL: Record<ThreatSeverity, string> = {
   low: "LOW",
@@ -112,7 +105,7 @@ export default function CommandCyber() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid">
-      <Navbar title="Central Command" subtitle="Cyber Defense Operations" items={navItems} />
+      <Navbar title="Central Command" subtitle="Cyber Defense Operations" />
 
       {/* CYBER STATUS BAR */}
       <div className="border-b border-border bg-card/50 px-6 py-2 flex items-center gap-6 font-mono text-[10px] tracking-widest">

@@ -19,15 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const navItems = [
-  { label: "Overview", path: "/command" },
-  { label: "Bases", path: "/command/bases" },
-  { label: "Aircraft", path: "/command/aircraft" },
-  { label: "Road Base", path: "/command/roadbase" },
-  { label: "Cyber", path: "/command/cyber" },
-  { label: "Audit Log", path: "/command/audit" },
-  { label: "Incidents", path: "/command/incidents" },
-];
+
 
 export default function CommandRoadBase() {
   const [selected, setSelected] = useState<Airbase | null>(null);
@@ -221,7 +213,7 @@ export default function CommandRoadBase() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background tactical-grid relative">
-      <Navbar title="Central Command" subtitle="Road Base Planner" items={navItems} />
+      <Navbar title="Central Command" subtitle="Road Base Planner" />
       <div className="flex flex-1 overflow-hidden">
         <div className="w-1/2 border-r border-border p-2">
           <SwedenMap 
