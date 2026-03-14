@@ -381,6 +381,36 @@ app
         return incident;
     })
 
+    // Create a new notification
+    .post('/api/notifications', async ({ body }: { body: any }) => {
+        const notification = await prisma.notification.create({
+            data: {
+                type: body.type,
+                title: body.title,
+                message: body.message,
+                read: false,
+            },
+        });
+        return notification;
+    })
+
+    // Create a new schedule event
+    .post('/api/schedule', async ({ body }: { body: any }) => {
+        const event = await prisma.scheduleEvent.create({
+            data: {
+                baseId: body.baseId,
+                aircraftId: body.aircraftId,
+                title: body.title,
+                type: body.type,
+                startTime: new Date(body.startTime),
+                endTime: new Date(body.endTime),
+                description: body.description,
+                location: body.location,
+            },
+        });
+        return event;
+    })
+
     // Resolve an incident
     .patch('/api/incidents/:id/resolve', async ({ params: { id } }: { params: { id: string } }) => {
         const incident = await prisma.incident.update({

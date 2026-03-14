@@ -39,6 +39,25 @@ async function callOpenRouter(systemPrompt: string, userPrompt: string) {
 }
 
 export const aiCommandService = {
+  analyzeCannibalization: async (aircraftFleet: any[]) => {
+    const sysPrompt = `You are a military maintenance logistics AI for the Swedish Air Force (Flygvapnet).
+    Analyze the fleet of aircraft and components. Identify a "cannibalization" opportunity where exactly 1 grounded or low-value aircraft (the donor) can supply parts to repair 2-3 other degraded/maintenance aircraft (the recipients).
+    Make realistic, plausible matching between component issues on recipients and healthy components on the donor aircraft. Donor and recipients could be of the same or compatible model types (e.g., JAS 39, HKP 16, TP 84).
+
+    Output ONLY valid JSON in the exact format:
+    {
+      "donorAircraft": { "id": "aircraft-id", "designation": "designation", "reason": "Why this aircraft was chosen to be stripped" },
+      "recipients": [
+        { "id": "aircraft-id", "designation": "designation", "componentsNeeded": ["Component Name 1", ...], "reason": "Why this aircraft needs these parts" }
+      ],
+      "systemThinking": "A detailed paragraph showing the system's step-by-step logic and tactical reasoning.",
+      "impactSummary": "A 1-sentence summary of how this improves fleet readiness.",
+      "riskAssessment": "Risk level and justification."
+    }`;
+    const prompt = `Analyze this fleet data for cannibalization opportunities: ${JSON.stringify(aircraftFleet)}`;
+    return callOpenRouter(sysPrompt, prompt);
+  },
+
   suggestRelocation: async (baseName: string, contextMap: any[]) => {
     const sysPrompt = `You are a military tactical AI assistant for the Swedish Air Force (Flygvapnet). Suggest a new relocation coordinate for a Swedish Road Base (VäBAS) in a safe zone.
     When choosing a location, consider ALL of these factors:

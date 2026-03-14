@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useRef, useCallback, useEffect, type ReactNode } from "react";
 import { api } from "@/lib/api";
+import { aiCommandService } from "@/lib/ai";
+import { CriticalDecisionDialog, type CannibalizationDecision } from "@/components/CriticalDecisionDialog";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -113,6 +115,9 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     tickCount: 0,
   });
 
+  const [decisionOpen, setDecisionOpen] = useState(false);
+  const [decisionData, setDecisionData] = useState<CannibalizationDecision | null>(null);
+
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -144,6 +149,39 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     }));
 
     // ── Generate random events ─────────────────────────────────────────
+
+    // 0) Cannibalization Analysis on T+0
+    if (s.tickCount === 0 && !decisionOpen) {
+      try {
+        const fleet = await api.getAircraft();
+        const analysis = await aiCommandService.analyzeCannibalization(fleet);
+        
+        if (analysis && analysis.donorAircraft) {
+          setDecisionData(analysis);
+          setDecisionOpen(true);
+          
+          // Pause simulation while decision is pending
+          setState(prev => ({ ...prev, isRunning: false }));
+          
+          addLogEntry({
+            simTime: newSimTime,
+            type: "system",
+            severity: "critical",
+            message: "AI ANALYSIS COMPLETE — Cannibalization advisory pending commander approval",
+          });
+
+          await api.createNotification({
+            type: "system",
+            title: "CRITICAL DECISION PENDING",
+            message: "Cannibalization advisory requires commander review.",
+          });
+          
+          return; // Stop further tick processing
+        }
+      } catch (e) {
+        console.error("Cannibalization analysis failed", e);
+      }
+    }
 
     // 1) New incident
     if (Math.random() < EVENT_CHANCE_INCIDENT) {
@@ -364,6 +402,85 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const handleApproveDecision = async () => {
+    setDecisionOpen(false);
+    if (!decisionData) return;
+
+    try {
+      const now = stateRef.current.simTime;
+      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
+      // Create maintenance schedule events for recipients
+      for (const rec of decisionData.recipients) {
+        // Find recipient's current base
+        const allAc = await api.getAircraft();
+        const recAc = allAc.find((a: any) => a.id === rec.id);
+        const donorAc = allAc.find((a: any) => a.id === decisionData.donorAircraft.id);
+
+        if (recAc) {
+          await api.createScheduleEvent({
+            baseId: recAc.currentBaseId,
+            aircraftId: rec.id,
+            title: `Part Transfer: ${rec.componentsNeeded.join(", ")}`,
+            type: "maintenance",
+            startTime: now,
+            endTime: tomorrow,
+            description: `Receiving scavenged parts from ${decisionData.donorAircraft.designation}. Reference: AI Cannibalization Advisory.`,
+            location: "Maintenance Hangar",
+          });
+
+          // If donor is at a different base, schedule donor transfer or part delivery
+          if (donorAc && donorAc.currentBaseId !== recAc.currentBaseId) {
+             await api.createScheduleEvent({
+               baseId: recAc.currentBaseId,
+               title: "Scavenged Parts Delivery",
+               type: "delivery",
+               startTime: now,
+               endTime: new Date(now.getTime() + 4 * 60 * 60 * 1000), // 4 hours from now
+               description: `Expedited transport of ${rec.componentsNeeded.join(", ")} from ${donorAc.currentBaseId}.`,
+             });
+          }
+        }
+      }
+
+      await api.createNotification({
+        type: "system",
+        title: "CANNIBALIZATION APPROVED",
+        message: `Maintenance plan created for ${decisionData.recipients.length} aircraft.`,
+      });
+
+      addLogEntry({
+        simTime: stateRef.current.simTime,
+        type: "system",
+        severity: "info",
+        message: "CANNIBALIZATION APPROVED — Scheduling part transfers...",
+      });
+
+      play(); // Resume simulation
+    } catch (e) {
+      console.error("Failed to process approval", e);
+    }
+  };
+
+  const handleDenyDecision = async () => {
+    setDecisionOpen(false);
+    
+    await api.createNotification({
+      type: "system",
+      title: "ADVISORY DENIED",
+      message: "Commander rejected cannibalization advisory. No action taken.",
+    });
+
+    addLogEntry({
+      simTime: stateRef.current.simTime,
+      type: "system",
+      severity: "warning",
+      message: "CANNIBALIZATION DENIED — No action taken. Expected degraded readiness.",
+    });
+
+    play(); // Resume simulation
+  };
+
   return (
     <SimulationContext.Provider
       value={{
@@ -376,6 +493,12 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+      <CriticalDecisionDialog
+        open={decisionOpen}
+        decision={decisionData}
+        onApprove={handleApproveDecision}
+        onDeny={handleDenyDecision}
+      />
     </SimulationContext.Provider>
   );
 }

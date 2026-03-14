@@ -24,6 +24,12 @@ export const api = {
     clearNotification: (id: string) =>
         fetch(`${API_URL}/notifications/${id}`, { method: 'DELETE' }).then(res => res.json()),
 
+    createNotification: (data: { type: string; title: string; message: string }) =>
+        fetch(`${API_URL}/notifications`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(res => res.json()),
+
+    createScheduleEvent: (data: { baseId: string; aircraftId?: string; title: string; type: string; startTime: string | Date; endTime: string | Date; description: string; location?: string }) =>
+        fetch(`${API_URL}/schedule`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(res => res.json()),
+
     updateAirbase: (id: string, data: Partial<any>) =>
         fetch(`${API_URL}/airbases/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(res => res.json()),
 
