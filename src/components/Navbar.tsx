@@ -1,8 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Shield, Bell, Radio, Home } from "lucide-react";
+import { Shield, Radio, Home } from "lucide-react";
 import { COMMAND_NAV_ITEMS, type NavItem } from "@/lib/navConstants";
 import { SimulationBar } from "@/components/SimulationBar";
+import { NotificationDropdown } from "@/components/NotificationDropdown";
 
 interface NavbarProps {
   items?: NavItem[];
@@ -84,10 +85,7 @@ export function Navbar({ items = COMMAND_NAV_ITEMS, title, subtitle }: NavbarPro
             <Radio className="h-3 w-3 animate-pulse-slow" />
             SYSTEM ONLINE
           </div>
-          <button className="relative p-2 text-muted-foreground hover:text-foreground transition-colors">
-            <Bell className="h-4 w-4" />
-            <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-tactical-red" />
-          </button>
+          <NotificationDropdown />
         </div>
       </div>
       <SimulationBar />

@@ -195,6 +195,16 @@ app
             orderBy: { startTime: 'asc' },
         });
     })
+    .get('/api/cyber-threats', async () => {
+        return await prisma.cyberThreat.findMany({
+            orderBy: { detectedAt: 'desc' },
+        });
+    })
+    .get('/api/notifications', async () => {
+        return await prisma.notification.findMany({
+            orderBy: { timestamp: 'desc' },
+        });
+    })
     .get('/api/incidents/:id/analysis', async ({ params: { id } }) => {
         const incident = await prisma.incident.findUnique({
             where: { id: parseInt(id) },
@@ -425,10 +435,13 @@ app
 
     // Reset simulation — restore database to seed state
     .post('/api/simulation/reset', async () => {
-        // Delete all incidents and re-seed from known state
+        // Delete all data and re-seed from known state
+        await prisma.notification.deleteMany();
+        await prisma.cyberThreat.deleteMany();
         await prisma.incident.deleteMany();
         await prisma.scheduleEvent.deleteMany();
         await prisma.warehouseItem.deleteMany();
+        await prisma.componentAnomaly.deleteMany();
         await prisma.aircraftComponent.deleteMany();
         await prisma.aircraft.deleteMany();
         await prisma.airbase.deleteMany();
@@ -438,6 +451,24 @@ app
         await seedDatabase(prisma);
 
         return { status: 'ok', message: 'Simulation reset to initial state' };
+    })
+    .patch('/api/notifications/:id/read', async ({ params: { id } }) => {
+        return await prisma.notification.update({
+            where: { id },
+            data: { read: true },
+        });
+    })
+    .post('/api/notifications/read-all', async () => {
+        await prisma.notification.updateMany({
+            data: { read: true },
+        });
+        return { status: 'ok' };
+    })
+    .delete('/api/notifications/:id', async ({ params: { id } }) => {
+        await prisma.notification.delete({
+            where: { id },
+        });
+        return { status: 'ok' };
     })
 
     .listen(3002);
