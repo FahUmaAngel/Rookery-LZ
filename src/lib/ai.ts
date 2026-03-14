@@ -21,7 +21,7 @@ async function callOpenRouter(systemPrompt: string, userPrompt: string) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "openai/gpt-4o-mini", // fast and reliable for text/json
+        model: "google/gemini-3-flash-preview", // fast and reliable for text/json
         response_format: { type: "json_object" }, // ensure JSON responses
         messages: [
           { role: "system", content: systemPrompt },
@@ -29,7 +29,7 @@ async function callOpenRouter(systemPrompt: string, userPrompt: string) {
         ]
       })
     });
-    
+
     const data = await response.json();
     return cleanJsonResponse(data.choices[0].message.content);
   } catch (error) {
@@ -75,7 +75,7 @@ export const aiCommandService = {
     const prompt = `Schedule next window for '${baseName}'. Current time: ${new Date().toISOString()}`;
     return callOpenRouter(sysPrompt, prompt);
   },
-  
+
   processNaturalLanguageCommand: async (command: string, basesList: any[]) => {
     const sysPrompt = `You are an integrated Natural Language tactical assistant.
     The user will give an order. You must interpret the order and output structured JSON data indicating what UI action to take.
