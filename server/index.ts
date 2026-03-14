@@ -345,10 +345,13 @@ app
 
     // Reset simulation — restore database to seed state
     .post('/api/simulation/reset', async () => {
-        // Delete all incidents and re-seed from known state
+        // Delete all data and re-seed from known state
+        await prisma.notification.deleteMany();
+        await prisma.cyberThreat.deleteMany();
         await prisma.incident.deleteMany();
         await prisma.scheduleEvent.deleteMany();
         await prisma.warehouseItem.deleteMany();
+        await prisma.componentAnomaly.deleteMany();
         await prisma.aircraftComponent.deleteMany();
         await prisma.aircraft.deleteMany();
         await prisma.airbase.deleteMany();

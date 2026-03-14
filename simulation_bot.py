@@ -34,6 +34,35 @@ def create_notification(conn, type, title, message):
     )
     conn.commit()
 
+def reset_database():
+    """Reset the database to its initial state using Prisma seeding."""
+    logger.info("Resetting database to initial state...")
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        
+        # Clear all dynamic and static tables to be re-seeded
+        tables = [
+            "Notification", "CyberThreat", "Incident", "ScheduleEvent", 
+            "WarehouseItem", "ComponentAnomaly", "AircraftComponent", 
+            "Aircraft", "Airbase"
+        ]
+        
+        for table in tables:
+            cursor.execute(f"DELETE FROM {table}")
+        
+        conn.commit()
+        conn.close()
+        
+        # Run prisma seed to re-populate
+        import subprocess
+        logger.info("Running database seed...")
+        subprocess.run(["npx", "prisma", "db", "seed"], check=True, capture_output=True)
+        logger.info("Database reset and seeding successful.")
+        
+    except Exception as e:
+        logger.error(f"Failed to reset database: {e}")
+
 def simulate_fuel_consumption(conn):
     """Gradually decrease fuel level for operational airbases."""
     cursor = conn.cursor()
@@ -171,6 +200,9 @@ def main():
     if not os.path.exists(DB_PATH):
         logger.error(f"Database not found at {DB_PATH}.")
         return
+
+    # Reset to initial state on startup
+    reset_database()
 
     while True:
         try:
