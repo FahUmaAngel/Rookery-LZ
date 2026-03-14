@@ -65,6 +65,14 @@ export async function seedDatabase(prisma: any) {
                         name: comp.name,
                         flightHours: comp.flightHours,
                         operationalHourLimit: comp.operationalHourLimit,
+                        ...(comp.anomaly ? {
+                            anomaly: {
+                                create: {
+                                    description: comp.anomaly.description,
+                                    source: comp.anomaly.source
+                                }
+                            }
+                        } : {})
                     })),
                 },
             },

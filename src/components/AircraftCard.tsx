@@ -1,5 +1,6 @@
 import { type Aircraft, getBaseById } from "@/data/mockData";
 import { StatusBadge } from "./StatusBadge";
+import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function getLifeBarColor(percentage: number) {
@@ -19,6 +20,7 @@ export function AircraftCard({
   const targetBase = ac.targetBaseId ? getBaseById(ac.targetBaseId) : null;
   const pct = Math.min((ac.flightHours / ac.operationalHourLimit) * 100, 100);
   const color = getLifeBarColor(pct);
+  const hasAnomaly = ac.components.some((c) => c.anomaly);
 
   return (
     <div
@@ -29,9 +31,16 @@ export function AircraftCard({
       onClick={onClick}
     >
       <div className="flex items-start justify-between mb-2">
-        <div>
-          <span className="font-mono text-xs font-bold text-foreground">{ac.designation}</span>
-          <p className="font-mono text-[10px] text-muted-foreground">{ac.type}</p>
+        <div className="flex items-start gap-2">
+          <div>
+            <span className="font-mono text-xs font-bold text-foreground">{ac.designation}</span>
+            <p className="font-mono text-[10px] text-muted-foreground">{ac.type}</p>
+          </div>
+          {hasAnomaly && (
+            <div className="rounded border border-tactical-amber/30 bg-tactical-amber/10 p-0.5 mt-0.5">
+              <AlertTriangle className="h-3 w-3 text-tactical-amber/80" />
+            </div>
+          )}
         </div>
         <StatusBadge status={ac.status} />
       </div>

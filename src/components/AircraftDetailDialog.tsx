@@ -1,5 +1,6 @@
 import { type Aircraft, getBaseById } from "@/data/mockData";
 import { StatusBadge } from "./StatusBadge";
+import { AlertTriangle } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -137,12 +138,20 @@ export function AircraftDetailDialog({
                             return (
                                 <div
                                     key={comp.id}
-                                    className="rounded border border-border bg-background/30 p-2.5"
+                                    className={cn(
+                                        "rounded border bg-background/30 p-2.5",
+                                        comp.anomaly ? "border-tactical-amber/50 bg-tactical-amber/5" : "border-border"
+                                    )}
                                 >
                                     <div className="flex items-center justify-between mb-1">
-                                        <span className="font-mono text-[10px] tracking-wider text-foreground/80">
-                                            {comp.name}
-                                        </span>
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="font-mono text-[10px] tracking-wider text-foreground/80">
+                                                {comp.name}
+                                            </span>
+                                            {comp.anomaly && (
+                                                <AlertTriangle className="h-3 w-3 text-tactical-amber animate-pulse" />
+                                            )}
+                                        </div>
                                         <span
                                             className={cn(
                                                 "font-mono text-[10px] font-semibold tracking-wider",
@@ -161,6 +170,18 @@ export function AircraftDetailDialog({
                                             / {comp.operationalHourLimit.toLocaleString()} FH
                                         </span>
                                     </div>
+                                    {comp.anomaly && (
+                                        <div className="mt-2 rounded bg-tactical-amber/10 p-2 border border-tactical-amber/20">
+                                            <div className="font-mono text-[9px] font-bold text-tactical-amber mb-0.5 flex items-center gap-1">
+                                                <span>ANOMALY DETECTED</span>
+                                                <span className="opacity-50">|</span>
+                                                <span className="text-tactical-amber/80">{comp.anomaly.source.toUpperCase()}</span>
+                                            </div>
+                                            <div className="font-mono text-[9px] text-tactical-amber/90">
+                                                {comp.anomaly.description}
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             );
                         })}

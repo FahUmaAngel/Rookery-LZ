@@ -24,6 +24,10 @@ export interface AircraftComponent {
   name: string;
   flightHours: number;
   operationalHourLimit: number;
+  anomaly?: {
+    description: string;
+    source: string;
+  };
 }
 
 export interface Aircraft {
@@ -172,7 +176,7 @@ export const aircraft: Aircraft[] = [
   {
     id: "ac-1", type: "JAS 39C Gripen", designation: "39-1", role: "Fighter", squad: "211. jaktflygdivisionen", status: "operational", currentBaseId: "hb-1", flightHours: 2340, operationalHourLimit: 4000,
     components: [
-      { id: "ac-1-eng", name: "RM12 Engine", flightHours: 2340, operationalHourLimit: 4000 },
+      { id: "ac-1-eng", name: "RM12 Engine", flightHours: 2340, operationalHourLimit: 4000, anomaly: { description: "Minor pressure fluctuation during afterburner engagement", source: "Telemetry Stream" } },
       { id: "ac-1-afr", name: "Airframe", flightHours: 2340, operationalHourLimit: 6000 },
       { id: "ac-1-avi", name: "Avionics Suite", flightHours: 1800, operationalHourLimit: 3000 },
       { id: "ac-1-lgr", name: "Landing Gear", flightHours: 2340, operationalHourLimit: 5000 },
@@ -295,7 +299,7 @@ export const aircraft: Aircraft[] = [
       { id: "ac-13-eng", name: "T700 Engine (×2)", flightHours: 3400, operationalHourLimit: 5000 },
       { id: "ac-13-afr", name: "Airframe", flightHours: 3400, operationalHourLimit: 10000 },
       { id: "ac-13-avi", name: "Avionics Suite", flightHours: 3400, operationalHourLimit: 4500 },
-      { id: "ac-13-rot", name: "Main Rotor Assembly", flightHours: 3400, operationalHourLimit: 4000 },
+      { id: "ac-13-rot", name: "Main Rotor Assembly", flightHours: 3400, operationalHourLimit: 4000, anomaly: { description: "Critical vibration in main rotor hub", source: "HUMS Sensor Alert" } },
       { id: "ac-13-hyd", name: "Hydraulic System", flightHours: 3200, operationalHourLimit: 4000 },
     ],
   },
