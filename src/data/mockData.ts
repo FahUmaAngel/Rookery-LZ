@@ -400,6 +400,7 @@ export const warehouseItems: WarehouseItem[] = [
 ];
 
 export const scheduleEvents: ScheduleEvent[] = [
+  // --- EXISTING EVENTS ---
   { id: "ev-1", baseId: "hb-1", title: "JAS 39C Landing", type: "arrival", startTime: "2026-03-08T10:00:00Z", endTime: "2026-03-08T10:30:00Z", aircraftId: "ac-12", description: "Transfer from Sätenäs", location: "Stand A-1", flightNumber: "SAF-112" },
   { id: "ev-2", baseId: "hb-1", title: "TP 84 Departure", type: "departure", startTime: "2026-03-08T12:00:00Z", endTime: "2026-03-08T12:30:00Z", aircraftId: "ac-7", description: "Supply run to Ronneby", location: "Stand C-3", flightNumber: "SAF-840" },
   { id: "ev-3", baseId: "hb-1", title: "JAS 39C Maintenance", type: "maintenance", startTime: "2026-03-08T08:00:00Z", endTime: "2026-03-10T16:00:00Z", aircraftId: "ac-3", description: "Scheduled engine overhaul", location: "Hangar 1" },
@@ -408,6 +409,41 @@ export const scheduleEvents: ScheduleEvent[] = [
   { id: "ev-6", baseId: "sb-1", title: "NH90 Maintenance", type: "maintenance", startTime: "2026-03-08T07:00:00Z", endTime: "2026-03-12T17:00:00Z", aircraftId: "ac-9", description: "Avionics system upgrade", location: "Hangar 2" },
   { id: "ev-7", baseId: "sb-1", title: "Fuel Tanker Arrival", type: "delivery", startTime: "2026-03-09T14:00:00Z", endTime: "2026-03-09T16:00:00Z", description: "15,000L JP-8 fuel delivery", location: "FARP Alpha" },
   { id: "ev-8", baseId: "rb-1", title: "JAS 39C Arrival", type: "arrival", startTime: "2026-03-08T15:00:00Z", endTime: "2026-03-08T15:30:00Z", aircraftId: "ac-12", description: "Relocation from Kallax", location: "Revetment 2", flightNumber: "SAF-113" },
+
+  // --- NEW MAINTENANCE EVENTS FOR SUBTYPES ---
+  // Refueling
+  { id: "ev-m1", baseId: "hb-1", title: "JP-8 Rapid Refueling", type: "maintenance", startTime: "2026-03-08T06:30:00Z", endTime: "2026-03-08T07:15:00Z", aircraftId: "ac-1", description: "Post-flight rapid refueling mission", location: "FARP Alpha" },
+  { id: "ev-m2", baseId: "hb-1", title: "Fuel Tank Integrity Check", type: "maintenance", startTime: "2026-03-09T10:00:00Z", endTime: "2026-03-09T11:30:00Z", aircraftId: "ac-2", description: "Routine fuel tank pressure test", location: "Stand A-2" },
+  
+  // Engine
+  { id: "ev-m3", baseId: "hb-1", title: "RM12 Turbofan Inspection", type: "maintenance", startTime: "2026-03-08T09:00:00Z", endTime: "2026-03-08T14:00:00Z", aircraftId: "ac-10", description: "Borescope inspection of RM12 engine", location: "Hangar 3" },
+  { id: "ev-m4", baseId: "hb-1", title: "Thrust Vectoring Calibration", type: "maintenance", startTime: "2026-03-10T13:00:00Z", endTime: "2026-03-10T17:00:00Z", aircraftId: "ac-11", description: "Engine nozzle diagnostic and calibration", location: "Engine Run-up Area" },
+
+  // Avionics
+  { id: "ev-m5", baseId: "hb-1", title: "PS-05/A Radar Calibration", type: "maintenance", startTime: "2026-03-08T11:00:00Z", endTime: "2026-03-08T13:00:00Z", aircraftId: "ac-1", description: "Electronic sensor and radar drift correction", location: "Avionics Shop" },
+  { id: "ev-m6", baseId: "hb-1", title: "EW Suite Software Patch", type: "maintenance", startTime: "2026-03-09T08:00:00Z", endTime: "2026-03-09T09:30:00Z", description: "Update to electronic warfare library", location: "Software Integration Lab" },
+
+  // Weapon Systems
+  { id: "ev-m7", baseId: "hb-1", title: "BK-27 Cannon Service", type: "maintenance", startTime: "2026-03-07T14:00:00Z", endTime: "2026-03-07T16:00:00Z", aircraftId: "ac-2", description: "27mm cannon cleaning and arming mechanism check", location: "Armament Shed" },
+  { id: "ev-m8", baseId: "hb-1", title: "RB 15F Pylon Integrity", type: "maintenance", startTime: "2026-03-11T09:00:00Z", endTime: "2026-03-11T12:00:00Z", aircraftId: "ac-4", description: "Missile pylon structural attachment check", location: "Weapon Loading Area" },
+
+  // Structural
+  { id: "ev-m9", baseId: "hb-1", title: "Landing Gear Wheel Swap", type: "maintenance", startTime: "2026-03-08T14:30:00Z", endTime: "2026-03-08T16:00:00Z", aircraftId: "ac-12", description: "Replacement of right main tire", location: "Stand B-1" },
+  { id: "ev-m10", baseId: "hb-1", title: "Fuselage Skin ND-Inspection", type: "maintenance", startTime: "2026-03-10T08:00:00Z", endTime: "2026-03-10T12:00:00Z", aircraftId: "ac-7", description: "Non-destructive testing for micro-cracks", location: "Hangar 1" },
+
+  // Hydraulic
+  { id: "ev-m11", baseId: "hb-1", title: "Hydraulic Actuator Flush", type: "maintenance", startTime: "2026-03-09T13:00:00Z", endTime: "2026-03-09T16:00:00Z", aircraftId: "ac-5", description: "Fluid flush and filter replacement", location: "Hydraulics Bay" },
+
+  // Electrical
+  { id: "ev-m12", baseId: "hb-1", title: "APU Battery Replacement", type: "maintenance", startTime: "2026-03-08T07:30:00Z", endTime: "2026-03-08T08:45:00Z", aircraftId: "ac-6", description: "Main electrical power unit battery life replacement", location: "Maintenance Pad" },
+  { id: "ev-m13", baseId: "hb-1", title: "Wiring Loom Continuity Test", type: "maintenance", startTime: "2026-03-11T14:00:00Z", endTime: "2026-03-11T18:00:00Z", description: "General electrical health check", location: "Shelter 2" },
+
+  // Inspection
+  { id: "ev-m14", baseId: "hb-1", title: "400h Periodic Phase Check", type: "maintenance", startTime: "2026-03-07T06:00:00Z", endTime: "2026-03-11T18:00:00Z", aircraftId: "ac-8", description: "Full airframe and system deep inspection", location: "Hangar 4" },
+  { id: "ev-m15", baseId: "hb-1", title: "Routine Pre-Exercise Check", type: "maintenance", startTime: "2026-03-10T20:00:00Z", endTime: "2026-03-10T22:00:00Z", description: "Visual and system operational check prior to exercise Alpha", location: "Flight Line" },
+
+  // General
+  { id: "ev-m16", baseId: "hb-1", title: "Exterior Airframe Wash", type: "maintenance", startTime: "2026-03-07T10:00:00Z", endTime: "2026-03-07T12:00:00Z", aircraftId: "ac-14", description: "Cleaning for corrosion prevention", location: "Wash Rack" },
 ];
 
 export const baseLevelLabel: Record<BaseLevel, string> = {

@@ -86,6 +86,7 @@ model WarehouseItem {
   incomingQuantity Int?
 }
 
+model ScheduleEvent {
   id           Int      @id @default(autoincrement())
   baseId       String
   base         Airbase  @relation(fields: [baseId], references: [id], onDelete: Cascade)
