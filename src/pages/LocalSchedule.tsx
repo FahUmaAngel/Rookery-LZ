@@ -70,6 +70,7 @@ export default function LocalSchedule() {
 
   const navItems = [
     { label: "Overview", path: `/base/${id}` },
+    { label: "Aircraft", path: `/base/${id}/aircraft` },
     { label: "Schedule", path: `/base/${id}/schedule` },
     { label: "Warehouse", path: `/base/${id}/warehouse` },
     { label: "Emergency", path: `/base/${id}/emergency` },

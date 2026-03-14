@@ -36,8 +36,10 @@ export function AircraftCard({
         <StatusBadge status={ac.status} />
       </div>
       <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground tracking-wider">
-        <span>{ac.role.toUpperCase()}</span>
-        <span>{ac.flightHours.toLocaleString()} FH</span>
+        <span className="truncate mr-2" title={ac.squad ? `${ac.role.toUpperCase()} · ${ac.squad.toUpperCase()}` : ac.role.toUpperCase()}>
+          {ac.role.toUpperCase()}{ac.squad ? ` · ${ac.squad.toUpperCase()}` : ''}
+        </span>
+        <span className="shrink-0">{ac.flightHours.toLocaleString()} FH</span>
       </div>
 
       {/* Overall Life Bar */}

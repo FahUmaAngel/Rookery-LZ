@@ -72,6 +72,7 @@ export function AircraftDetailDialog({
                             </DialogTitle>
                             <DialogDescription className="font-mono text-xs text-muted-foreground mt-0.5">
                                 {aircraft.type} · {aircraft.role.toUpperCase()}
+                                {aircraft.squad && <><span className="mx-1.5 opacity-50">|</span>{aircraft.squad}</>}
                             </DialogDescription>
                         </div>
                         <StatusBadge status={aircraft.status} />

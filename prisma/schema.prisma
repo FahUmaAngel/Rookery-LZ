@@ -30,6 +30,7 @@ model Aircraft {
   type           String
   designation    String          @unique
   role           String
+  squad          String?
   status         String // Enum: operational, maintenance, in-transit, grounded
   currentBaseId  String
   currentBase    Airbase         @relation("CurrentBase", fields: [currentBaseId], references: [id])
