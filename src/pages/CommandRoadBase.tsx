@@ -3,7 +3,7 @@ import { Navbar } from "@/components/Navbar";
 import { SwedenMap } from "@/components/SwedenMap";
 import { type Airbase } from "@/data/mockData";
 import { StatusBadge } from "@/components/StatusBadge";
-import { MapPin, Calendar, Truck, Sparkles, Send, ShieldAlert } from "lucide-react";
+import { MapPin, Calendar, Truck, Sparkles, Send, ShieldAlert, Target, CheckCircle, AlertTriangle, XCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import { aiCommandService } from "@/lib/ai";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +20,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSimRefresh } from "@/hooks/use-sim-refresh";
 
+
+interface SuitabilityFactor {
+  name: string;
+  score: number;
+  detail: string;
+}
+
+interface SuitabilityReport {
+  overallScore: number;
+  verdict: "SUITABLE" | "MARGINAL" | "UNSUITABLE";
+  factors: SuitabilityFactor[];
+  recommendation: string;
+}
 
 export default function CommandRoadBase() {
   const [selected, setSelected] = useState<Airbase | null>(null);
@@ -43,6 +56,10 @@ export default function CommandRoadBase() {
   // Chat States
   const [chatInput, setChatInput] = useState("");
   const [chatResponse, setChatResponse] = useState<string | null>(null);
+
+  // Suitability Assessment State
+  const [suitability, setSuitability] = useState<SuitabilityReport | null>(null);
+  const [isSuitabilityLoading, setIsSuitabilityLoading] = useState(false);
 
   const refetchData = useCallback(() => {
     api.getAirbases().then(data => {
@@ -70,6 +87,7 @@ export default function CommandRoadBase() {
     setActiveModal(modalType);
     setAiReasoning(null);
     setPreviewCoords(null);
+    setSuitability(null);
   };
 
   const handleActionSubmit = async () => {
@@ -137,11 +155,35 @@ export default function CommandRoadBase() {
       }
       
       setAiReasoning(res.reason);
+
+      // Auto-trigger site suitability assessment on the suggested location
+      if (res.x && res.y) {
+        handleAssessSite(res.location || `GRID-${res.x}-${res.y}`, { x: res.x, y: res.y });
+      }
     } catch(e) {
       console.error(e);
       toast({ title: "❌ AI Link Failed", description: "Standard tactical logic offline.", variant: "destructive" });
     }
     setIsAILoading(false);
+  };
+
+  const handleAssessSite = async (locName?: string, coords?: { x: number; y: number }) => {
+    const targetCoords = coords || previewCoords || formData.coordinates;
+    const targetName = locName || formData.location || "Unknown Location";
+    if (!targetCoords) {
+      toast({ title: "⚠️ No Coordinates", description: "Click on the map or use AUTO-SUGGEST to set a location first.", variant: "destructive" });
+      return;
+    }
+    setIsSuitabilityLoading(true);
+    setSuitability(null);
+    try {
+      const res = await aiCommandService.assessSiteSuitability(targetName, targetCoords, airbasesData);
+      setSuitability(res as SuitabilityReport);
+    } catch (e) {
+      console.error(e);
+      toast({ title: "❌ Assessment Failed", description: "Site suitability analysis unavailable.", variant: "destructive" });
+    }
+    setIsSuitabilityLoading(false);
   };
 
   const handleAIResources = async () => {
@@ -252,20 +294,51 @@ export default function CommandRoadBase() {
                   <StatusBadge status={base.status} />
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 mb-3">
+                <div className="grid grid-cols-4 gap-2 mb-3">
                   <div className="text-center p-2 rounded bg-secondary">
                     <div className="font-mono text-lg font-bold text-foreground">{base.aircraftCount}</div>
                     <div className="font-mono text-[8px] text-muted-foreground tracking-widest">AIRCRAFT</div>
                   </div>
                   <div className="text-center p-2 rounded bg-secondary">
-                    <div className="font-mono text-lg font-bold text-foreground">{base.personnelCount}</div>
+                    <div className="font-mono text-lg font-bold text-foreground">
+                      {base.personnelCount}<span className="text-[10px] text-muted-foreground">/{base.personnelCapacity || 80}</span>
+                    </div>
                     <div className="font-mono text-[8px] text-muted-foreground tracking-widest">PERSONNEL</div>
+                  </div>
+                  <div className="text-center p-2 rounded bg-secondary">
+                    <div className="font-mono text-lg font-bold text-amber-400">{base.deployedPersonnel || 0}</div>
+                    <div className="font-mono text-[8px] text-muted-foreground tracking-widest">DEPLOYED</div>
                   </div>
                   <div className="text-center p-2 rounded bg-secondary">
                     <div className="font-mono text-lg font-bold text-foreground">{base.fuelLevel}%</div>
                     <div className="font-mono text-[8px] text-muted-foreground tracking-widest">FUEL</div>
                   </div>
                 </div>
+
+                {/* Crew Allocation Bar */}
+                {base.personnelCount > 0 && (() => {
+                  const cap = base.personnelCapacity || 80;
+                  const fixedOps = (base.baseCommand || 0) + (base.logistics || 0) + (base.securityQrf || 0);
+                  const lc = base.lineDept || 0;
+                  const mc = base.maintDept || 0;
+                  const sc = base.specDept || 0;
+                  return (
+                    <div className="mb-3">
+                      <div className="h-1.5 rounded-full bg-secondary overflow-hidden flex">
+                        {fixedOps > 0 && <div className="h-full bg-slate-500/50" style={{ width: `${(fixedOps/cap)*100}%` }} />}
+                        {lc > 0 && <div className="h-full bg-blue-500/70" style={{ width: `${(lc/cap)*100}%` }} />}
+                        {mc > 0 && <div className="h-full bg-amber-500/70" style={{ width: `${(mc/cap)*100}%` }} />}
+                        {sc > 0 && <div className="h-full bg-red-500/70" style={{ width: `${(sc/cap)*100}%` }} />}
+                      </div>
+                      <div className="flex gap-2 mt-1 flex-wrap">
+                        {fixedOps > 0 && <span className="font-mono text-[7px] text-slate-400">● {fixedOps} OPS</span>}
+                        {lc > 0 && <span className="font-mono text-[7px] text-blue-400">● {lc} LINE</span>}
+                        {mc > 0 && <span className="font-mono text-[7px] text-amber-400">● {mc} MAINT</span>}
+                        {sc > 0 && <span className="font-mono text-[7px] text-red-400">● {sc} SPEC</span>}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div className="flex gap-2">
                   <button 
@@ -293,7 +366,7 @@ export default function CommandRoadBase() {
 
           <button 
             className="mt-4 w-full py-3 rounded-lg border border-dashed border-accent/30 font-mono text-xs text-accent tracking-wider hover:bg-accent/10 transition-colors"
-            onClick={() => { setFormData({}); setActiveModal("create"); setAiReasoning(null); }}
+            onClick={() => { setFormData({}); setActiveModal("create"); setAiReasoning(null); setSuitability(null); }}
           >
             + ACTIVATE NEW ROAD BASE
           </button>
@@ -332,7 +405,7 @@ export default function CommandRoadBase() {
 
       {/* Modals */}
       <Dialog open={activeModal !== null} onOpenChange={(open) => !open && setActiveModal(null)}>
-        <DialogContent className="sm:max-w-[425px] bg-card border-border">
+        <DialogContent className="sm:max-w-[520px] bg-card border-border max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-mono text-xl tracking-wider uppercase">
               {activeModal === "relocate" && "Relocate Road Base"}
@@ -363,9 +436,14 @@ export default function CommandRoadBase() {
                 <div className="flex flex-col gap-2 relative">
                   <div className="flex justify-between items-center mb-1">
                     <Label htmlFor="location" className="text-xs font-mono uppercase text-muted-foreground">New Coordinates / Location</Label>
-                    <Button variant="ghost" size="sm" onClick={handleAILocation} disabled={isAILoading} className="h-6 text-[10px] text-accent flex items-center gap-1.5 font-mono px-2 py-0 border border-accent/30 bg-accent/5 hover:bg-accent/20">
-                      <Sparkles className="h-3 w-3" /> {isAILoading ? 'ANALYZING...' : 'AUTO-SUGGEST'}
-                    </Button>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="sm" onClick={handleAILocation} disabled={isAILoading} className="h-6 text-[10px] text-accent flex items-center gap-1.5 font-mono px-2 py-0 border border-accent/30 bg-accent/5 hover:bg-accent/20">
+                        <Sparkles className="h-3 w-3" /> {isAILoading ? 'ANALYZING...' : 'AUTO-SUGGEST'}
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => handleAssessSite()} disabled={isSuitabilityLoading || isAILoading} className="h-6 text-[10px] text-green-400 flex items-center gap-1.5 font-mono px-2 py-0 border border-green-500/30 bg-green-500/5 hover:bg-green-500/20">
+                        <Target className="h-3 w-3" /> {isSuitabilityLoading ? 'ASSESSING...' : 'ASSESS SITE'}
+                      </Button>
+                    </div>
                   </div>
                   <Input
                     id="location"
@@ -374,6 +452,63 @@ export default function CommandRoadBase() {
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     placeholder="59°19'46N 18°04'07E"
                   />
+
+                  {/* Site Suitability Report Card */}
+                  {(suitability || isSuitabilityLoading) && (
+                    <div className="mt-3 rounded-lg border border-border bg-secondary/30 p-3">
+                      {isSuitabilityLoading ? (
+                        <div className="flex items-center gap-2 py-4 justify-center">
+                          <div className="h-4 w-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                          <span className="font-mono text-[10px] text-muted-foreground tracking-widest animate-pulse">RUNNING SITE ASSESSMENT...</span>
+                        </div>
+                      ) : suitability && (
+                        <>
+                          {/* Header: Score + Verdict */}
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="relative h-14 w-14 flex-shrink-0">
+                              <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56">
+                                <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" strokeWidth="4" className="text-secondary" />
+                                <circle cx="28" cy="28" r="24" fill="none" strokeWidth="4" strokeDasharray={`${(suitability.overallScore / 100) * 150.8} 150.8`} strokeLinecap="round" className={suitability.overallScore >= 70 ? 'text-green-400' : suitability.overallScore >= 40 ? 'text-amber-400' : 'text-red-400'} />
+                              </svg>
+                              <span className={`absolute inset-0 flex items-center justify-center font-mono text-sm font-bold ${suitability.overallScore >= 70 ? 'text-green-400' : suitability.overallScore >= 40 ? 'text-amber-400' : 'text-red-400'}`}>{suitability.overallScore}</span>
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-1.5 mb-0.5">
+                                {suitability.verdict === 'SUITABLE' && <CheckCircle className="h-3.5 w-3.5 text-green-400" />}
+                                {suitability.verdict === 'MARGINAL' && <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />}
+                                {suitability.verdict === 'UNSUITABLE' && <XCircle className="h-3.5 w-3.5 text-red-400" />}
+                                <span className={`font-mono text-xs font-bold tracking-widest ${suitability.verdict === 'SUITABLE' ? 'text-green-400' : suitability.verdict === 'MARGINAL' ? 'text-amber-400' : 'text-red-400'}`}>{suitability.verdict}</span>
+                              </div>
+                              <p className="font-mono text-[10px] text-muted-foreground">Site Suitability Assessment</p>
+                            </div>
+                          </div>
+
+                          {/* Factor Rows */}
+                          <div className="space-y-2">
+                            {suitability.factors.map((f, i) => (
+                              <div key={i}>
+                                <div className="flex items-center justify-between mb-0.5">
+                                  <span className="font-mono text-[9px] text-muted-foreground tracking-wider uppercase">{f.name}</span>
+                                  <span className={`font-mono text-[10px] font-bold ${f.score >= 70 ? 'text-green-400' : f.score >= 40 ? 'text-amber-400' : 'text-red-400'}`}>{f.score}</span>
+                                </div>
+                                <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+                                  <div className={`h-full rounded-full transition-all duration-500 ${f.score >= 70 ? 'bg-green-400/80' : f.score >= 40 ? 'bg-amber-400/80' : 'bg-red-400/80'}`} style={{ width: `${f.score}%` }} />
+                                </div>
+                                <p className="font-mono text-[9px] text-muted-foreground/70 mt-0.5 leading-tight">{f.detail}</p>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Recommendation */}
+                          <div className="mt-3 pt-2 border-t border-border/50">
+                            <p className="font-mono text-[10px] text-foreground/80 leading-snug">
+                              <span className="font-bold text-accent">REC: </span>{suitability.recommendation}
+                            </p>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
               </>
             )}

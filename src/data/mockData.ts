@@ -13,6 +13,26 @@ export interface Airbase {
   aircraftCount: number;
   maintenanceCount: number;
   personnelCount: number;
+  personnelCapacity: number;
+  // Phase 2: Derived department fields (computed by server)
+  baseCommand?: number;
+  logistics?: number;
+  securityQrf?: number;
+  
+  lineDept?: number;
+  maintDept?: number;
+  specDept?: number;
+  
+  lineCapacity?: number;
+  maintCapacity?: number;
+  specCapacity?: number;
+  
+  deployedLine?: number;
+  deployedMaint?: number;
+  deployedSpec?: number;
+  
+  deployedPersonnel?: number;     // total deployed including base support
+  availablePersonnel?: number;    // flexible pool
   runwayStatus: "open" | "limited" | "closed";
   incomingAircraft: number;
   outgoingAircraft: number;
@@ -90,6 +110,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 12,
     maintenanceCount: 2,
     personnelCount: 450,
+    personnelCapacity: 600,
     runwayStatus: "open",
     incomingAircraft: 3,
     outgoingAircraft: 1,
@@ -105,6 +126,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 10,
     maintenanceCount: 1,
     personnelCount: 380,
+    personnelCapacity: 600,
     runwayStatus: "open",
     incomingAircraft: 2,
     outgoingAircraft: 2,
@@ -120,6 +142,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 5,
     maintenanceCount: 3,
     personnelCount: 180,
+    personnelCapacity: 250,
     runwayStatus: "limited",
     incomingAircraft: 1,
     outgoingAircraft: 0,
@@ -135,6 +158,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 4,
     maintenanceCount: 0,
     personnelCount: 120,
+    personnelCapacity: 250,
     runwayStatus: "open",
     incomingAircraft: 0,
     outgoingAircraft: 1,
@@ -150,6 +174,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 2,
     maintenanceCount: 0,
     personnelCount: 45,
+    personnelCapacity: 80,
     runwayStatus: "open",
     incomingAircraft: 1,
     outgoingAircraft: 0,
@@ -165,6 +190,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 0,
     maintenanceCount: 0,
     personnelCount: 0,
+    personnelCapacity: 80,
     runwayStatus: "closed",
     incomingAircraft: 0,
     outgoingAircraft: 0,

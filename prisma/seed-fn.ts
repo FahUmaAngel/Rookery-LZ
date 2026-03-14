@@ -15,6 +15,7 @@ export async function seedDatabase(prisma: any) {
                 runwayStatus: base.runwayStatus,
                 fuelLevel: base.fuelLevel,
                 personnelCount: base.personnelCount,
+                personnelCapacity: base.personnelCapacity,
             },
             create: {
                 id: base.id,
@@ -27,6 +28,7 @@ export async function seedDatabase(prisma: any) {
                 runwayStatus: base.runwayStatus,
                 fuelLevel: base.fuelLevel,
                 personnelCount: base.personnelCount,
+                personnelCapacity: base.personnelCapacity,
             },
         });
     }
