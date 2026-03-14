@@ -24,6 +24,10 @@ export interface AircraftComponent {
   name: string;
   flightHours: number;
   operationalHourLimit: number;
+  anomaly?: {
+    description: string;
+    source: string;
+  };
 }
 
 export interface Aircraft {
@@ -31,6 +35,7 @@ export interface Aircraft {
   type: string;
   designation: string;
   role: string;
+  squad?: string;
   status: AircraftStatus;
   currentBaseId: string;
   targetBaseId?: string;
@@ -169,9 +174,9 @@ export const airbases: Airbase[] = [
 
 export const aircraft: Aircraft[] = [
   {
-    id: "ac-1", type: "JAS 39C Gripen", designation: "39-1", role: "Fighter", status: "operational", currentBaseId: "hb-1", flightHours: 2340, operationalHourLimit: 4000,
+    id: "ac-1", type: "JAS 39C Gripen", designation: "39-1", role: "Fighter", squad: "211. jaktflygdivisionen", status: "operational", currentBaseId: "hb-1", flightHours: 2340, operationalHourLimit: 4000,
     components: [
-      { id: "ac-1-eng", name: "RM12 Engine", flightHours: 2340, operationalHourLimit: 4000 },
+      { id: "ac-1-eng", name: "RM12 Engine", flightHours: 2340, operationalHourLimit: 4000, anomaly: { description: "Minor pressure fluctuation during afterburner engagement", source: "Telemetry Stream" } },
       { id: "ac-1-afr", name: "Airframe", flightHours: 2340, operationalHourLimit: 6000 },
       { id: "ac-1-avi", name: "Avionics Suite", flightHours: 1800, operationalHourLimit: 3000 },
       { id: "ac-1-lgr", name: "Landing Gear", flightHours: 2340, operationalHourLimit: 5000 },
@@ -179,7 +184,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-2", type: "JAS 39C Gripen", designation: "39-2", role: "Fighter", status: "operational", currentBaseId: "hb-1", flightHours: 1890, operationalHourLimit: 4000,
+    id: "ac-2", type: "JAS 39C Gripen", designation: "39-2", role: "Fighter", squad: "211. jaktflygdivisionen", status: "operational", currentBaseId: "hb-1", flightHours: 1890, operationalHourLimit: 4000,
     components: [
       { id: "ac-2-eng", name: "RM12 Engine", flightHours: 1890, operationalHourLimit: 4000 },
       { id: "ac-2-afr", name: "Airframe", flightHours: 1890, operationalHourLimit: 6000 },
@@ -189,7 +194,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-3", type: "JAS 39C Gripen", designation: "39-3", role: "Fighter", status: "maintenance", currentBaseId: "hb-1", maintenanceETA: "2026-03-10", flightHours: 3100, operationalHourLimit: 4000,
+    id: "ac-3", type: "JAS 39C Gripen", designation: "39-3", role: "Fighter", squad: "212. jaktflygdivisionen", status: "maintenance", currentBaseId: "hb-1", maintenanceETA: "2026-03-10", flightHours: 3100, operationalHourLimit: 4000,
     components: [
       { id: "ac-3-eng", name: "RM12 Engine", flightHours: 3100, operationalHourLimit: 4000 },
       { id: "ac-3-afr", name: "Airframe", flightHours: 3100, operationalHourLimit: 6000 },
@@ -199,7 +204,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-4", type: "JAS 39E Gripen", designation: "39E-1", role: "Fighter", status: "operational", currentBaseId: "hb-2", flightHours: 560, operationalHourLimit: 6000,
+    id: "ac-4", type: "JAS 39E Gripen", designation: "39E-1", role: "Fighter", squad: "71. stridsflygdivisionen", status: "operational", currentBaseId: "hb-2", flightHours: 560, operationalHourLimit: 6000,
     components: [
       { id: "ac-4-eng", name: "F414G Engine", flightHours: 560, operationalHourLimit: 6000 },
       { id: "ac-4-afr", name: "Airframe", flightHours: 560, operationalHourLimit: 8000 },
@@ -209,7 +214,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-5", type: "JAS 39E Gripen", designation: "39E-2", role: "Fighter", status: "in-transit", currentBaseId: "hb-2", targetBaseId: "sb-1", flightHours: 420, operationalHourLimit: 6000,
+    id: "ac-5", type: "JAS 39E Gripen", designation: "39E-2", role: "Fighter", squad: "72. stridsflygdivisionen", status: "in-transit", currentBaseId: "hb-2", targetBaseId: "sb-1", flightHours: 420, operationalHourLimit: 6000,
     components: [
       { id: "ac-5-eng", name: "F414G Engine", flightHours: 420, operationalHourLimit: 6000 },
       { id: "ac-5-afr", name: "Airframe", flightHours: 420, operationalHourLimit: 8000 },
@@ -219,7 +224,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-6", type: "TP 84 Hercules", designation: "84-1", role: "Transport", status: "operational", currentBaseId: "hb-2", flightHours: 8900, operationalHourLimit: 15000,
+    id: "ac-6", type: "TP 84 Hercules", designation: "84-1", role: "Transport", squad: "71. transportflygdivisionen", status: "operational", currentBaseId: "hb-2", flightHours: 8900, operationalHourLimit: 15000,
     components: [
       { id: "ac-6-eng", name: "T56 Turboprop (×4)", flightHours: 8900, operationalHourLimit: 12000 },
       { id: "ac-6-afr", name: "Airframe", flightHours: 8900, operationalHourLimit: 20000 },
@@ -229,7 +234,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-7", type: "TP 84 Hercules", designation: "84-2", role: "Transport", status: "operational", currentBaseId: "hb-1", flightHours: 7650, operationalHourLimit: 15000,
+    id: "ac-7", type: "TP 84 Hercules", designation: "84-2", role: "Transport", squad: "71. transportflygdivisionen", status: "operational", currentBaseId: "hb-1", flightHours: 7650, operationalHourLimit: 15000,
     components: [
       { id: "ac-7-eng", name: "T56 Turboprop (×4)", flightHours: 7650, operationalHourLimit: 12000 },
       { id: "ac-7-afr", name: "Airframe", flightHours: 7650, operationalHourLimit: 20000 },
@@ -239,7 +244,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-8", type: "HKP 14E NH90", designation: "14E-1", role: "Helicopter", status: "operational", currentBaseId: "sb-1", flightHours: 1200, operationalHourLimit: 5000,
+    id: "ac-8", type: "HKP 14E NH90", designation: "14E-1", role: "Helicopter", squad: "3. helikopterskvadronen", status: "operational", currentBaseId: "sb-1", flightHours: 1200, operationalHourLimit: 5000,
     components: [
       { id: "ac-8-eng", name: "RTM322 Engine (×2)", flightHours: 1200, operationalHourLimit: 5000 },
       { id: "ac-8-afr", name: "Airframe", flightHours: 1200, operationalHourLimit: 8000 },
@@ -249,7 +254,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-9", type: "HKP 14E NH90", designation: "14E-2", role: "Helicopter", status: "maintenance", currentBaseId: "sb-1", maintenanceETA: "2026-03-12", flightHours: 1560, operationalHourLimit: 5000,
+    id: "ac-9", type: "HKP 14E NH90", designation: "14E-2", role: "Helicopter", squad: "3. helikopterskvadronen", status: "maintenance", currentBaseId: "sb-1", maintenanceETA: "2026-03-12", flightHours: 1560, operationalHourLimit: 5000,
     components: [
       { id: "ac-9-eng", name: "RTM322 Engine (×2)", flightHours: 1560, operationalHourLimit: 5000 },
       { id: "ac-9-afr", name: "Airframe", flightHours: 1560, operationalHourLimit: 8000 },
@@ -259,7 +264,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-10", type: "TP 100 Argus", designation: "100-1", role: "AEW&C", status: "operational", currentBaseId: "hb-1", flightHours: 4200, operationalHourLimit: 8000,
+    id: "ac-10", type: "TP 100 Argus", designation: "100-1", role: "AEW&C", squad: "73. specialflygdivisionen", status: "operational", currentBaseId: "hb-1", flightHours: 4200, operationalHourLimit: 8000,
     components: [
       { id: "ac-10-eng", name: "CT7 Turboprop (×2)", flightHours: 4200, operationalHourLimit: 8000 },
       { id: "ac-10-afr", name: "Airframe", flightHours: 4200, operationalHourLimit: 12000 },
@@ -269,7 +274,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-11", type: "JAS 39C Gripen", designation: "39-4", role: "Fighter", status: "operational", currentBaseId: "sb-2", flightHours: 2780, operationalHourLimit: 4000,
+    id: "ac-11", type: "JAS 39C Gripen", designation: "39-4", role: "Fighter", squad: "TUJ", status: "operational", currentBaseId: "sb-2", flightHours: 2780, operationalHourLimit: 4000,
     components: [
       { id: "ac-11-eng", name: "RM12 Engine", flightHours: 2780, operationalHourLimit: 4000 },
       { id: "ac-11-afr", name: "Airframe", flightHours: 2780, operationalHourLimit: 6000 },
@@ -279,7 +284,7 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-12", type: "JAS 39C Gripen", designation: "39-5", role: "Fighter", status: "in-transit", currentBaseId: "hb-1", targetBaseId: "rb-1", flightHours: 1950, operationalHourLimit: 4000,
+    id: "ac-12", type: "JAS 39C Gripen", designation: "39-5", role: "Fighter", squad: "211. jaktflygdivisionen", status: "in-transit", currentBaseId: "hb-1", targetBaseId: "rb-1", flightHours: 1950, operationalHourLimit: 4000,
     components: [
       { id: "ac-12-eng", name: "RM12 Engine", flightHours: 1950, operationalHourLimit: 4000 },
       { id: "ac-12-afr", name: "Airframe", flightHours: 1950, operationalHourLimit: 6000 },
@@ -289,17 +294,17 @@ export const aircraft: Aircraft[] = [
     ],
   },
   {
-    id: "ac-13", type: "HKP 16 Blackhawk", designation: "16-1", role: "Helicopter", status: "grounded", currentBaseId: "sb-1", flightHours: 3400, operationalHourLimit: 6000,
+    id: "ac-13", type: "HKP 16 Blackhawk", designation: "16-1", role: "Helicopter", squad: "3. helikopterskvadronen", status: "grounded", currentBaseId: "sb-1", flightHours: 3400, operationalHourLimit: 6000,
     components: [
       { id: "ac-13-eng", name: "T700 Engine (×2)", flightHours: 3400, operationalHourLimit: 5000 },
       { id: "ac-13-afr", name: "Airframe", flightHours: 3400, operationalHourLimit: 10000 },
       { id: "ac-13-avi", name: "Avionics Suite", flightHours: 3400, operationalHourLimit: 4500 },
-      { id: "ac-13-rot", name: "Main Rotor Assembly", flightHours: 3400, operationalHourLimit: 4000 },
+      { id: "ac-13-rot", name: "Main Rotor Assembly", flightHours: 3400, operationalHourLimit: 4000, anomaly: { description: "Critical vibration in main rotor hub", source: "HUMS Sensor Alert" } },
       { id: "ac-13-hyd", name: "Hydraulic System", flightHours: 3200, operationalHourLimit: 4000 },
     ],
   },
   {
-    id: "ac-14", type: "JAS 39C Gripen", designation: "39-6", role: "Fighter", status: "operational", currentBaseId: "rb-1", flightHours: 2100, operationalHourLimit: 4000,
+    id: "ac-14", type: "JAS 39C Gripen", designation: "39-6", role: "Fighter", squad: "172. stridsflygdivisionen", status: "operational", currentBaseId: "rb-1", flightHours: 2100, operationalHourLimit: 4000,
     components: [
       { id: "ac-14-eng", name: "RM12 Engine", flightHours: 2100, operationalHourLimit: 4000 },
       { id: "ac-14-afr", name: "Airframe", flightHours: 2100, operationalHourLimit: 6000 },
