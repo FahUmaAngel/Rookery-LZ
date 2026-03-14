@@ -54,21 +54,35 @@ export default function LocalBase() {
 
   const fuelColor = base.fuelLevel > 60 ? "text-tactical-green" : base.fuelLevel > 30 ? "text-tactical-amber" : "text-tactical-red";
 
-  // Crew breakdown data
+  // Phase 2 Crew breakdown data
   const capacity = base.personnelCapacity || 500;
-  const lineCrew = base.lineCrewCount || 0;
-  const maintCrew = base.maintenanceCrewCount || 0;
-  const groundedCrew = base.groundedCrewCount || 0;
   const deployed = base.deployedPersonnel || 0;
-  const available = base.availablePersonnel || base.personnelCount;
+  
+  const baseCommand = base.baseCommand || 0;
+  const logistics = base.logistics || 0;
+  const security = base.securityQrf || 0;
+  const fixedOps = baseCommand + logistics + security;
+
+  const lineDept = base.lineDept || 0;
+  const maintDept = base.maintDept || 0;
+  const specDept = base.specDept || 0;
+
+  const deployedLine = base.deployedLine || 0;
+  const deployedMaint = base.deployedMaint || 0;
+  const deployedSpec = base.deployedSpec || 0;
+
+  const lineCap = base.lineCapacity || 0;
+  const maintCap = base.maintCapacity || 0;
+  const specCap = base.specCapacity || 0;
+
   const utilizationPct = capacity > 0 ? Math.round((base.personnelCount / capacity) * 100) : 0;
   const utilizationColor = utilizationPct > 90 ? "text-tactical-red" : utilizationPct > 70 ? "text-tactical-amber" : "text-tactical-green";
 
   // Segment widths
-  const lineSegment = capacity > 0 ? (lineCrew / capacity) * 100 : 0;
-  const maintSegment = capacity > 0 ? (maintCrew / capacity) * 100 : 0;
-  const groundedSegment = capacity > 0 ? (groundedCrew / capacity) * 100 : 0;
-  const availableSegment = capacity > 0 ? (available / capacity) * 100 : 0;
+  const fixedSegment = capacity > 0 ? (fixedOps / capacity) * 100 : 0;
+  const lineSegment = capacity > 0 ? (lineDept / capacity) * 100 : 0;
+  const maintSegment = capacity > 0 ? (maintDept / capacity) * 100 : 0;
+  const specSegment = capacity > 0 ? (specDept / capacity) * 100 : 0;
 
   // Per-aircraft crew assignments
   const crewAssignments = baseAircraft.map((ac: any) => {
@@ -132,36 +146,58 @@ export default function LocalBase() {
 
               {/* Capacity Bar */}
               <div className="h-3 rounded-full bg-secondary overflow-hidden flex mb-3">
-                {lineSegment > 0 && (
-                  <div className="h-full bg-blue-500/70 transition-all duration-500" style={{ width: `${lineSegment}%` }} />
-                )}
-                {maintSegment > 0 && (
-                  <div className="h-full bg-amber-500/70 transition-all duration-500" style={{ width: `${maintSegment}%` }} />
-                )}
-                {groundedSegment > 0 && (
-                  <div className="h-full bg-red-500/70 transition-all duration-500" style={{ width: `${groundedSegment}%` }} />
-                )}
-                {availableSegment > 0 && (
-                  <div className="h-full bg-green-500/30 transition-all duration-500" style={{ width: `${availableSegment}%` }} />
-                )}
+                {fixedSegment > 0 && <div className="h-full bg-slate-500/50 transition-all duration-500" style={{ width: `${fixedSegment}%` }} title={`Base Ops: ${fixedOps}`} />}
+                {lineSegment > 0 && <div className="h-full bg-blue-500/70 transition-all duration-500" style={{ width: `${lineSegment}%` }} title={`Line Dept: ${lineDept}`} />}
+                {maintSegment > 0 && <div className="h-full bg-amber-500/70 transition-all duration-500" style={{ width: `${maintSegment}%` }} title={`Maint Dept: ${maintDept}`} />}
+                {specSegment > 0 && <div className="h-full bg-red-500/70 transition-all duration-500" style={{ width: `${specSegment}%` }} title={`Spec Dept: ${specDept}`} />}
               </div>
 
               {/* Crew Breakdown Cards */}
-              <div className="grid grid-cols-3 gap-2 mb-3">
-                <div className="rounded border border-blue-500/20 bg-blue-500/5 p-2 text-center">
-                  <div className="font-mono text-lg font-bold text-blue-400">{lineCrew}</div>
-                  <div className="font-mono text-[8px] text-blue-400/70 tracking-widest">LINE CREW</div>
-                  <div className="font-mono text-[7px] text-muted-foreground mt-0.5">3 MEN × AIRCRAFT</div>
+              <div className="space-y-2 mb-3">
+                <div className="rounded border border-border/50 bg-card p-3 flex items-center justify-between">
+                  <div>
+                    <div className="font-mono text-[10px] text-muted-foreground tracking-widest font-bold">BASE SUPPORT DEPARTMENTS</div>
+                    <div className="font-mono text-[8px] text-muted-foreground mt-0.5">COMMAND, LOGISTICS, SECURITY / QRF</div>
+                  </div>
+                  <div className="font-mono text-lg font-bold text-slate-400">{fixedOps} <span className="text-[10px]">MEN</span></div>
                 </div>
-                <div className="rounded border border-amber-500/20 bg-amber-500/5 p-2 text-center">
-                  <div className="font-mono text-lg font-bold text-amber-400">{maintCrew}</div>
-                  <div className="font-mono text-[8px] text-amber-400/70 tracking-widest">MAINT. CREW</div>
-                  <div className="font-mono text-[7px] text-muted-foreground mt-0.5">5 MEN × AIRCRAFT</div>
-                </div>
-                <div className="rounded border border-red-500/20 bg-red-500/5 p-2 text-center">
-                  <div className="font-mono text-lg font-bold text-red-400">{groundedCrew}</div>
-                  <div className="font-mono text-[8px] text-red-400/70 tracking-widest">SPECIALIST</div>
-                  <div className="font-mono text-[7px] text-muted-foreground mt-0.5">8 MEN × GROUNDED</div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded border border-blue-500/20 bg-blue-500/5 p-2 text-center flex flex-col justify-between">
+                    <div>
+                      <div className="font-mono text-lg font-bold text-blue-400">{deployedLine}<span className="text-[10px] text-muted-foreground">/{lineDept}</span></div>
+                      <div className="font-mono text-[8px] text-blue-400/70 tracking-widest uppercase">LINE DEPT</div>
+                    </div>
+                    <div className="font-mono text-[7px] text-muted-foreground mt-2 border-t border-blue-500/10 pt-1">
+                      CAPACITY: {lineCap} A.C.
+                      <br/>
+                      <span className="text-blue-400/50">FREE: {lineCap - (deployedLine/3)} MORE</span>
+                    </div>
+                  </div>
+                  
+                  <div className="rounded border border-amber-500/20 bg-amber-500/5 p-2 text-center flex flex-col justify-between">
+                    <div>
+                      <div className="font-mono text-lg font-bold text-amber-400">{deployedMaint}<span className="text-[10px] text-muted-foreground">/{maintDept}</span></div>
+                      <div className="font-mono text-[8px] text-amber-400/70 tracking-widest uppercase">MAINT DEPT</div>
+                    </div>
+                    <div className="font-mono text-[7px] text-muted-foreground mt-2 border-t border-amber-500/10 pt-1">
+                      CAPACITY: {maintCap} A.C.
+                      <br/>
+                      <span className="text-amber-400/50">FREE: {maintCap - (deployedMaint/5)} MORE</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded border border-red-500/20 bg-red-500/5 p-2 text-center flex flex-col justify-between">
+                    <div>
+                      <div className="font-mono text-lg font-bold text-red-400">{deployedSpec}<span className="text-[10px] text-muted-foreground">/{specDept}</span></div>
+                      <div className="font-mono text-[8px] text-red-400/70 tracking-widest uppercase">SPEC DEPT</div>
+                    </div>
+                    <div className="font-mono text-[7px] text-muted-foreground mt-2 border-t border-red-500/10 pt-1">
+                      CAPACITY: {specCap} A.C.
+                      <br/>
+                      <span className="text-red-400/50">FREE: {specCap - (deployedSpec/8)} MORE</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -169,11 +205,11 @@ export default function LocalBase() {
               <div className="flex items-center justify-between pt-2 border-t border-border/50">
                 <div className="flex items-center gap-1.5">
                   <HardHat className="h-3.5 w-3.5 text-accent" />
-                  <span className="font-mono text-[10px] text-foreground font-bold">{deployed} DEPLOYED</span>
+                  <span className="font-mono text-[10px] text-foreground font-bold">{deployed} ACTIVE DEPLOYED</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5 text-green-400/70" />
-                  <span className="font-mono text-[10px] text-green-400/70 font-bold">{available} AVAILABLE</span>
+                  <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="font-mono text-[10px] text-muted-foreground font-bold">{base.personnelCount - deployed} ON STANDBY</span>
                 </div>
               </div>
             </div>

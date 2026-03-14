@@ -318,23 +318,23 @@ export default function CommandRoadBase() {
                 {/* Crew Allocation Bar */}
                 {base.personnelCount > 0 && (() => {
                   const cap = base.personnelCapacity || 80;
-                  const lc = base.lineCrewCount || 0;
-                  const mc = base.maintenanceCrewCount || 0;
-                  const gc = base.groundedCrewCount || 0;
-                  const avail = base.availablePersonnel || 0;
+                  const fixedOps = (base.baseCommand || 0) + (base.logistics || 0) + (base.securityQrf || 0);
+                  const lc = base.lineDept || 0;
+                  const mc = base.maintDept || 0;
+                  const sc = base.specDept || 0;
                   return (
                     <div className="mb-3">
                       <div className="h-1.5 rounded-full bg-secondary overflow-hidden flex">
+                        {fixedOps > 0 && <div className="h-full bg-slate-500/50" style={{ width: `${(fixedOps/cap)*100}%` }} />}
                         {lc > 0 && <div className="h-full bg-blue-500/70" style={{ width: `${(lc/cap)*100}%` }} />}
                         {mc > 0 && <div className="h-full bg-amber-500/70" style={{ width: `${(mc/cap)*100}%` }} />}
-                        {gc > 0 && <div className="h-full bg-red-500/70" style={{ width: `${(gc/cap)*100}%` }} />}
-                        {avail > 0 && <div className="h-full bg-green-500/30" style={{ width: `${(avail/cap)*100}%` }} />}
+                        {sc > 0 && <div className="h-full bg-red-500/70" style={{ width: `${(sc/cap)*100}%` }} />}
                       </div>
                       <div className="flex gap-2 mt-1 flex-wrap">
+                        {fixedOps > 0 && <span className="font-mono text-[7px] text-slate-400">● {fixedOps} OPS</span>}
                         {lc > 0 && <span className="font-mono text-[7px] text-blue-400">● {lc} LINE</span>}
                         {mc > 0 && <span className="font-mono text-[7px] text-amber-400">● {mc} MAINT</span>}
-                        {gc > 0 && <span className="font-mono text-[7px] text-red-400">● {gc} SPEC</span>}
-                        <span className="font-mono text-[7px] text-green-400/70">● {avail} AVAIL</span>
+                        {sc > 0 && <span className="font-mono text-[7px] text-red-400">● {sc} SPEC</span>}
                       </div>
                     </div>
                   );

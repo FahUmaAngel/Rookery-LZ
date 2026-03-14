@@ -10,21 +10,24 @@ export function BaseStatusCard({ base, selected }: { base: Airbase; selected?: b
   // Crew breakdown
   const capacity = base.personnelCapacity || 500;
   const deployed = base.deployedPersonnel || 0;
-  const available = base.availablePersonnel || base.personnelCount;
-  const lineCrew = base.lineCrewCount || 0;
-  const maintCrew = base.maintenanceCrewCount || 0;
-  const groundedCrew = base.groundedCrewCount || 0;
-  const totalCrewDeployed = lineCrew + maintCrew + groundedCrew;
+  // Base operations departments
+  const baseCommand = base.baseCommand || 0;
+  const logistics = base.logistics || 0;
+  const security = base.securityQrf || 0;
+  const fixedOps = baseCommand + logistics + security;
 
-  // Capacity utilization percentage
-  const utilizationPct = capacity > 0 ? Math.round((base.personnelCount / capacity) * 100) : 0;
-  const utilizationColor = utilizationPct > 90 ? "text-tactical-red" : utilizationPct > 70 ? "text-tactical-amber" : "text-tactical-green";
+  // Aircraft handling departments
+  const lineDept = base.lineDept || 0;
+  const maintDept = base.maintDept || 0;
+  const specDept = base.specDept || 0;
 
   // Segment widths for the capacity bar
-  const lineSegment = capacity > 0 ? (lineCrew / capacity) * 100 : 0;
-  const maintSegment = capacity > 0 ? (maintCrew / capacity) * 100 : 0;
-  const groundedSegment = capacity > 0 ? (groundedCrew / capacity) * 100 : 0;
-  const availableSegment = capacity > 0 ? (available / capacity) * 100 : 0;
+  const fixedSegment = capacity > 0 ? (fixedOps / capacity) * 100 : 0;
+  const lineSegment = capacity > 0 ? (lineDept / capacity) * 100 : 0;
+  const maintSegment = capacity > 0 ? (maintDept / capacity) * 100 : 0;
+  const specSegment = capacity > 0 ? (specDept / capacity) * 100 : 0;
+
+  const utilizationColor = (base.personnelCount / capacity) > 0.9 ? "text-tactical-red" : (base.personnelCount / capacity) > 0.7 ? "text-tactical-amber" : "text-tactical-green";
 
   return (
     <Link
@@ -84,28 +87,28 @@ export function BaseStatusCard({ base, selected }: { base: Airbase; selected?: b
       {base.personnelCount > 0 && (
         <div className="mt-3 border-t border-border pt-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">MANPOWER ALLOCATION</span>
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">DEPT ALLOCATION</span>
             <span className={cn("font-mono text-[9px] font-bold", utilizationColor)}>{deployed} DEPLOYED</span>
           </div>
           <div className="h-2 rounded-full bg-secondary overflow-hidden flex">
+            {fixedSegment > 0 && (
+              <div className="h-full bg-slate-500/50 transition-all duration-500" style={{ width: `${fixedSegment}%` }} title={`Base Ops: ${fixedOps}`} />
+            )}
             {lineSegment > 0 && (
-              <div className="h-full bg-blue-500/70 transition-all duration-500" style={{ width: `${lineSegment}%` }} title={`Line Crew: ${lineCrew}`} />
+              <div className="h-full bg-blue-500/70 transition-all duration-500" style={{ width: `${lineSegment}%` }} title={`Line Dept: ${lineDept}`} />
             )}
             {maintSegment > 0 && (
-              <div className="h-full bg-amber-500/70 transition-all duration-500" style={{ width: `${maintSegment}%` }} title={`Maint. Crew: ${maintCrew}`} />
+              <div className="h-full bg-amber-500/70 transition-all duration-500" style={{ width: `${maintSegment}%` }} title={`Maint Dept: ${maintDept}`} />
             )}
-            {groundedSegment > 0 && (
-              <div className="h-full bg-red-500/70 transition-all duration-500" style={{ width: `${groundedSegment}%` }} title={`Grounded Crew: ${groundedCrew}`} />
-            )}
-            {availableSegment > 0 && (
-              <div className="h-full bg-green-500/30 transition-all duration-500" style={{ width: `${availableSegment}%` }} title={`Available: ${available}`} />
+            {specSegment > 0 && (
+              <div className="h-full bg-red-500/70 transition-all duration-500" style={{ width: `${specSegment}%` }} title={`Spec Dept: ${specDept}`} />
             )}
           </div>
           <div className="flex gap-3 mt-1.5 flex-wrap">
-            {lineCrew > 0 && <span className="font-mono text-[8px] text-blue-400">● {lineCrew} LINE</span>}
-            {maintCrew > 0 && <span className="font-mono text-[8px] text-amber-400">● {maintCrew} MAINT</span>}
-            {groundedCrew > 0 && <span className="font-mono text-[8px] text-red-400">● {groundedCrew} SPECIALIST</span>}
-            <span className="font-mono text-[8px] text-green-400/70">● {available} AVAIL</span>
+            {fixedOps > 0 && <span className="font-mono text-[8px] text-slate-400">● {fixedOps} SUPPORT</span>}
+            {lineDept > 0 && <span className="font-mono text-[8px] text-blue-400">● {lineDept} LINE</span>}
+            {maintDept > 0 && <span className="font-mono text-[8px] text-amber-400">● {maintDept} MAINT</span>}
+            {specDept > 0 && <span className="font-mono text-[8px] text-red-400">● {specDept} SPEC</span>}
           </div>
         </div>
       )}

@@ -14,12 +14,25 @@ export interface Airbase {
   maintenanceCount: number;
   personnelCount: number;
   personnelCapacity: number;
-  // Derived crew breakdown fields (computed by server)
-  lineCrewCount?: number;        // 3 men per operational aircraft
-  maintenanceCrewCount?: number;  // 5 men per maintenance, 8 per grounded
-  deployedPersonnel?: number;     // lineCrewCount + maintenanceCrewCount
-  availablePersonnel?: number;    // personnelCount - deployedPersonnel
-  groundedCrewCount?: number;     // 8 men per grounded aircraft
+  // Phase 2: Derived department fields (computed by server)
+  baseCommand?: number;
+  logistics?: number;
+  securityQrf?: number;
+  
+  lineDept?: number;
+  maintDept?: number;
+  specDept?: number;
+  
+  lineCapacity?: number;
+  maintCapacity?: number;
+  specCapacity?: number;
+  
+  deployedLine?: number;
+  deployedMaint?: number;
+  deployedSpec?: number;
+  
+  deployedPersonnel?: number;     // total deployed including base support
+  availablePersonnel?: number;    // flexible pool
   runwayStatus: "open" | "limited" | "closed";
   incomingAircraft: number;
   outgoingAircraft: number;

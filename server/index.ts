@@ -39,16 +39,36 @@ app
                 fuelLevel = Math.round((current / max) * 100);
             }
 
-            // Crew breakdown: military-style personnel allocation
+            // Phase 2: Department-Based Capacity Model
+            const totalPersonnel = base.personnelCount;
+            
+            // 1. Baseline Base Roles (Non-Aircraft)
+            const baseCommand = Math.floor(totalPersonnel * 0.10);
+            const logistics = Math.floor(totalPersonnel * 0.20);
+            const securityQrf = Math.floor(totalPersonnel * 0.30);
+            
+            // 2. Aircraft Operations Departments
+            const opsPool = Math.max(0, totalPersonnel - (baseCommand + logistics + securityQrf));
+            const lineDept = Math.floor(opsPool * 0.50);
+            const maintDept = Math.floor(opsPool * 0.30);
+            const specDept = Math.floor(opsPool * 0.20);
+            
+            // Calculate capacities
+            const lineCapacity = Math.floor(lineDept / 3);
+            const maintCapacity = Math.floor(maintDept / 5);
+            const specCapacity = Math.floor(specDept / 8);
+            
+            // 3. Current Utilization
             const operationalAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'operational').length;
             const maintenanceAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length;
             const groundedAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'grounded').length;
 
-            const lineCrewCount = operationalAircraft * 3;        // 3 men per operational aircraft (line crew / driftgrupp)
-            const maintenanceCrewCount = maintenanceAircraft * 5;  // 5 men per maintenance aircraft (verkstadsgrupp)
-            const groundedCrewCount = groundedAircraft * 8;        // 8 men per grounded aircraft (specialist team)
-            const deployedPersonnel = lineCrewCount + maintenanceCrewCount + groundedCrewCount;
-            const availablePersonnel = Math.max(0, base.personnelCount - deployedPersonnel);
+            const deployedLine = operationalAircraft * 3;
+            const deployedMaint = maintenanceAircraft * 5;
+            const deployedSpec = groundedAircraft * 8;
+            
+            const deployedPersonnel = baseCommand + logistics + securityQrf + deployedLine + deployedMaint + deployedSpec;
+            const availablePersonnel = Math.max(0, totalPersonnel - deployedPersonnel);
 
             return {
                 ...base,
@@ -58,9 +78,18 @@ app
                 incomingAircraft: base.aircraftTarget.length,
                 outgoingAircraft: base.aircraftAtBase.filter((a: any) => !!a.targetBaseId).length,
                 fuelLevel,
-                lineCrewCount,
-                maintenanceCrewCount,
-                groundedCrewCount,
+                baseCommand,
+                logistics,
+                securityQrf,
+                lineDept,
+                maintDept,
+                specDept,
+                lineCapacity,
+                maintCapacity,
+                specCapacity,
+                deployedLine,
+                deployedMaint,
+                deployedSpec,
                 deployedPersonnel,
                 availablePersonnel,
             };
@@ -93,16 +122,36 @@ app
             fuelLevel = Math.round((current / max) * 100);
         }
 
-        // Crew breakdown: military-style personnel allocation
+        // Phase 2: Department-Based Capacity Model
+        const totalPersonnel = base.personnelCount;
+        
+        // 1. Baseline Base Roles (Non-Aircraft)
+        const baseCommand = Math.floor(totalPersonnel * 0.10);
+        const logistics = Math.floor(totalPersonnel * 0.20);
+        const securityQrf = Math.floor(totalPersonnel * 0.30);
+        
+        // 2. Aircraft Operations Departments
+        const opsPool = Math.max(0, totalPersonnel - (baseCommand + logistics + securityQrf));
+        const lineDept = Math.floor(opsPool * 0.50);
+        const maintDept = Math.floor(opsPool * 0.30);
+        const specDept = Math.floor(opsPool * 0.20);
+        
+        // Calculate capacities
+        const lineCapacity = Math.floor(lineDept / 3);
+        const maintCapacity = Math.floor(maintDept / 5);
+        const specCapacity = Math.floor(specDept / 8);
+        
+        // 3. Current Utilization
         const operationalAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'operational').length;
         const maintenanceAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length;
         const groundedAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'grounded').length;
 
-        const lineCrewCount = operationalAircraft * 3;
-        const maintenanceCrewCount = maintenanceAircraft * 5;
-        const groundedCrewCount = groundedAircraft * 8;
-        const deployedPersonnel = lineCrewCount + maintenanceCrewCount + groundedCrewCount;
-        const availablePersonnel = Math.max(0, base.personnelCount - deployedPersonnel);
+        const deployedLine = operationalAircraft * 3;
+        const deployedMaint = maintenanceAircraft * 5;
+        const deployedSpec = groundedAircraft * 8;
+        
+        const deployedPersonnel = baseCommand + logistics + securityQrf + deployedLine + deployedMaint + deployedSpec;
+        const availablePersonnel = Math.max(0, totalPersonnel - deployedPersonnel);
 
         return {
             ...base,
@@ -112,9 +161,18 @@ app
             incomingAircraft: base.aircraftTarget.length,
             outgoingAircraft: base.aircraftAtBase.filter((a: any) => !!a.targetBaseId).length,
             fuelLevel,
-            lineCrewCount,
-            maintenanceCrewCount,
-            groundedCrewCount,
+            baseCommand,
+            logistics,
+            securityQrf,
+            lineDept,
+            maintDept,
+            specDept,
+            lineCapacity,
+            maintCapacity,
+            specCapacity,
+            deployedLine,
+            deployedMaint,
+            deployedSpec,
             deployedPersonnel,
             availablePersonnel,
         };
