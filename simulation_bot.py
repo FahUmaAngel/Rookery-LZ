@@ -92,7 +92,7 @@ def generate_random_incidents(conn):
 
 def generate_cyber_attacks(conn):
     """Randomly generate cyber threats."""
-    if random.random() > 0.10:
+    if random.random() > 0.50:
         return
 
     types = [
