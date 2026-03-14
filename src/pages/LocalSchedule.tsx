@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { baseLevelLabel } from "@/data/mockData";
 import { cn } from "@/lib/utils";
-import { Calendar, Plane, Wrench, Truck, Target, Clock, Brain, ShieldAlert, Activity, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Filter } from "lucide-react";
+import { Calendar, Plane, Wrench, Truck, Target, Clock, Brain, ShieldAlert, Activity, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Filter, MapPin, Hash } from "lucide-react";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { api } from "@/lib/api";
 import { useSimRefresh } from "@/hooks/use-sim-refresh";
@@ -19,6 +19,8 @@ interface ScheduleEvent {
   description: string;
   startTime: string;
   endTime: string;
+  location?: string;
+  flightNumber?: string;
 }
 
 interface Base {
@@ -427,12 +429,24 @@ export default function LocalSchedule() {
                               </div>
                             </div>
                             
-                            {/* Detail Container */}
-                            <div className="flex-1 flex flex-col justify-center">
-                              <h4 className="font-mono text-sm font-bold text-foreground mb-1 group-hover:text-primary transition-colors">{event.title}</h4>
-                              <p className="font-mono text-xs text-muted-foreground mb-3 max-w-xl">{event.description}</p>
+                             {/* Detail Container */}
+                             <div className="flex-1 flex flex-col justify-center">
+                               <h4 className="font-mono text-sm font-bold text-foreground mb-1 group-hover:text-primary transition-colors">{event.title}</h4>
+                               <p className="font-mono text-xs text-muted-foreground mb-3 max-w-xl">{event.description}</p>
                               
-                              <div className="flex items-center gap-3">
+                              <div className="flex flex-wrap items-center gap-3">
+                                {!!event.flightNumber && (
+                                  <span className="flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30 font-bold">
+                                    <Hash className="h-3 w-3" />
+                                    {event.flightNumber}
+                                  </span>
+                                )}
+                                {!!event.location && (
+                                  <span className="flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded-full bg-tactical-amber/10 text-tactical-amber border border-tactical-amber/30">
+                                    <MapPin className="h-3 w-3" />
+                                    {event.location}
+                                  </span>
+                                )}
                                 <span className="flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border/50">
                                   <Clock className="h-3 w-3" /> 
                                   Duration: {formatDuration(start, end)}

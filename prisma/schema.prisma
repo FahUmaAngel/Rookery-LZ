@@ -76,14 +76,16 @@ model WarehouseItem {
 }
 
 model ScheduleEvent {
-  id          Int      @id @default(autoincrement())
-  baseId      String
-  base        Airbase  @relation(fields: [baseId], references: [id])
-  aircraftId  String?
-  aircraft    Aircraft? @relation(fields: [aircraftId], references: [id])
-  title       String
-  type        String // Enum: arrival, departure, maintenance, delivery, exercise
-  startTime   DateTime
-  endTime     DateTime
-  description String
+  id           Int      @id @default(autoincrement())
+  baseId       String
+  base         Airbase  @relation(fields: [baseId], references: [id])
+  aircraftId   String?
+  aircraft     Aircraft? @relation(fields: [aircraftId], references: [id])
+  title        String
+  type         String // Enum: arrival, departure, maintenance, delivery, exercise
+  startTime    DateTime
+  endTime      DateTime
+  description  String
+  location     String?  // Military stand: Stand, Shelter, Revetment, FARP, Hangar
+  flightNumber String?  // e.g. SAF-112
 }

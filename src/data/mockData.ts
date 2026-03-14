@@ -72,6 +72,9 @@ export interface ScheduleEvent {
   endTime: string;
   aircraftId?: string;
   description: string;
+  gate?: string; // kept as 'gate' in DB for backward compat
+  location?: string; // display label: Stand, Shelter, Revetment, FARP, Hangar, etc.
+  flightNumber?: string;
 }
 
 export const airbases: Airbase[] = [
@@ -366,14 +369,14 @@ export const warehouseItems: WarehouseItem[] = [
 ];
 
 export const scheduleEvents: ScheduleEvent[] = [
-  { id: "ev-1", baseId: "hb-1", title: "JAS 39C Landing", type: "arrival", startTime: "2026-03-08T10:00:00Z", endTime: "2026-03-08T10:30:00Z", aircraftId: "ac-12", description: "Transfer from Sätenäs" },
-  { id: "ev-2", baseId: "hb-1", title: "TP 84 Departure", type: "departure", startTime: "2026-03-08T12:00:00Z", endTime: "2026-03-08T12:30:00Z", aircraftId: "ac-7", description: "Supply run to Ronneby" },
-  { id: "ev-3", baseId: "hb-1", title: "JAS 39C Maintenance", type: "maintenance", startTime: "2026-03-08T08:00:00Z", endTime: "2026-03-10T16:00:00Z", aircraftId: "ac-3", description: "Scheduled engine overhaul" },
-  { id: "ev-4", baseId: "hb-1", title: "Weapons Delivery", type: "delivery", startTime: "2026-03-10T09:00:00Z", endTime: "2026-03-10T10:00:00Z", description: "RB 99 AMRAAM resupply (12 units)" },
+  { id: "ev-1", baseId: "hb-1", title: "JAS 39C Landing", type: "arrival", startTime: "2026-03-08T10:00:00Z", endTime: "2026-03-08T10:30:00Z", aircraftId: "ac-12", description: "Transfer from Sätenäs", location: "Stand A-1", flightNumber: "SAF-112" },
+  { id: "ev-2", baseId: "hb-1", title: "TP 84 Departure", type: "departure", startTime: "2026-03-08T12:00:00Z", endTime: "2026-03-08T12:30:00Z", aircraftId: "ac-7", description: "Supply run to Ronneby", location: "Stand C-3", flightNumber: "SAF-840" },
+  { id: "ev-3", baseId: "hb-1", title: "JAS 39C Maintenance", type: "maintenance", startTime: "2026-03-08T08:00:00Z", endTime: "2026-03-10T16:00:00Z", aircraftId: "ac-3", description: "Scheduled engine overhaul", location: "Hangar 1" },
+  { id: "ev-4", baseId: "hb-1", title: "Weapons Delivery", type: "delivery", startTime: "2026-03-10T09:00:00Z", endTime: "2026-03-10T10:00:00Z", description: "RB 99 AMRAAM resupply (12 units)", location: "Shelter 4" },
   { id: "ev-5", baseId: "hb-1", title: "Wing Exercise Alpha", type: "exercise", startTime: "2026-03-11T06:00:00Z", endTime: "2026-03-11T18:00:00Z", description: "Combined air defense exercise with 4 aircraft" },
-  { id: "ev-6", baseId: "sb-1", title: "NH90 Maintenance", type: "maintenance", startTime: "2026-03-08T07:00:00Z", endTime: "2026-03-12T17:00:00Z", aircraftId: "ac-9", description: "Avionics system upgrade" },
-  { id: "ev-7", baseId: "sb-1", title: "Fuel Tanker Arrival", type: "delivery", startTime: "2026-03-09T14:00:00Z", endTime: "2026-03-09T16:00:00Z", description: "15,000L JP-8 fuel delivery" },
-  { id: "ev-8", baseId: "rb-1", title: "JAS 39C Arrival", type: "arrival", startTime: "2026-03-08T15:00:00Z", endTime: "2026-03-08T15:30:00Z", aircraftId: "ac-12", description: "Relocation from Kallax" },
+  { id: "ev-6", baseId: "sb-1", title: "NH90 Maintenance", type: "maintenance", startTime: "2026-03-08T07:00:00Z", endTime: "2026-03-12T17:00:00Z", aircraftId: "ac-9", description: "Avionics system upgrade", location: "Hangar 2" },
+  { id: "ev-7", baseId: "sb-1", title: "Fuel Tanker Arrival", type: "delivery", startTime: "2026-03-09T14:00:00Z", endTime: "2026-03-09T16:00:00Z", description: "15,000L JP-8 fuel delivery", location: "FARP Alpha" },
+  { id: "ev-8", baseId: "rb-1", title: "JAS 39C Arrival", type: "arrival", startTime: "2026-03-08T15:00:00Z", endTime: "2026-03-08T15:30:00Z", aircraftId: "ac-12", description: "Relocation from Kallax", location: "Revetment 2", flightNumber: "SAF-113" },
 ];
 
 export const baseLevelLabel: Record<BaseLevel, string> = {

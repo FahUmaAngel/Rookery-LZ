@@ -110,6 +110,8 @@ export async function seedDatabase(prisma: any) {
                 startTime: new Date(event.startTime),
                 endTime: new Date(event.endTime),
                 description: event.description,
+                location: event.location || null,
+                flightNumber: event.flightNumber || null,
             },
         });
     }
