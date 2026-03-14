@@ -64,20 +64,31 @@ def reset_database():
         logger.error(f"Failed to reset database: {e}")
 
 def simulate_fuel_consumption(conn):
-    """Gradually decrease fuel level for operational airbases."""
+    """Gradually decrease fuel level for operational airbases and sync with warehouse."""
     cursor = conn.cursor()
-    cursor.execute("SELECT id, name, fuelLevel, status FROM Airbase WHERE status = 'operational'")
-    bases = cursor.fetchall()
+    # Find bases with fuel in warehouse
+    cursor.execute("""
+        SELECT b.id, b.name, w.id, w.currentStock, w.maxStock
+        FROM Airbase b
+        JOIN WarehouseItem w ON b.id = w.baseId
+        WHERE b.status = 'operational' AND w.name LIKE '%Fuel%'
+    """)
+    fuel_records = cursor.fetchall()
     
-    for base in bases:
-        base_id, name, current_fuel, status = base
-        if current_fuel > 10:
-            consumption = random.randint(1, 4)
-            new_fuel = max(0, current_fuel - consumption)
-            cursor.execute("UPDATE Airbase SET fuelLevel = ? WHERE id = ?", (new_fuel, base_id))
-        elif current_fuel <= 10 and current_fuel > 0:
-            logger.warning(f"[{name}] CRITICAL FUEL LEVEL: {current_fuel}%.")
-            create_notification(conn, "system", "Critical Fuel Warning", f"Airbase {name} is at {current_fuel}% fuel capacity.")
+    for base_id, name, item_id, current_stock, max_stock in fuel_records:
+        if current_stock > 100:
+            # Drain a small percentage or amount
+            consumption = random.randint(5, 20)
+            new_stock = max(0, current_stock - consumption)
+            cursor.execute("UPDATE WarehouseItem SET currentStock = ? WHERE id = ?", (new_stock, item_id))
+            
+            # Sync the Airbase level for percentage-based UI components if they still use it
+            new_percent = int((new_stock / max_stock) * 100)
+            cursor.execute("UPDATE Airbase SET fuelLevel = ? WHERE id = ?", (new_percent, base_id))
+            
+            if new_percent <= 10:
+                logger.warning(f"[{name}] CRITICAL FUEL LEVEL: {new_percent}%.")
+                create_notification(conn, "system", "Critical Fuel Warning", f"Airbase {name} warehouse fuel is at {new_percent}% capacity.")
 
     conn.commit()
 
@@ -177,9 +188,18 @@ def simulate_aircraft_movement(conn):
         # 30% chance to arrive each tick
         if random.random() < 0.30:
             cursor.execute("UPDATE Aircraft SET status = 'operational', currentBaseId = ?, targetBaseId = NULL WHERE id = ?", (target_id, a_id))
+            
+            # Consume fuel for refueling upon arrival
+            refuel_amount = random.randint(500, 1500)
+            cursor.execute("""
+                UPDATE WarehouseItem 
+                SET currentStock = MAX(0, currentStock - ?) 
+                WHERE baseId = ? AND name LIKE '%Fuel%'
+            """, (refuel_amount, target_id))
+            
             conn.commit()
-            logger.info(f"🛬 ARRIVAL: {desig} landed at {target_id}")
-            create_notification(conn, "shipment", f"Aircraft Arrived: {desig}", f"Landed safely at {target_id}.")
+            logger.info(f"🛬 ARRIVAL & REFUEL: {desig} landed at {target_id}. Consumed {refuel_amount}L fuel.")
+            create_notification(conn, "shipment", f"Aircraft Arrived: {desig}", f"Landed safely at {target_id}. Refueling complete ({refuel_amount}L).")
 
 def process_aircraft_maintenance(conn):
     """Simulate maintenance resolution."""
@@ -189,9 +209,22 @@ def process_aircraft_maintenance(conn):
 
     for a_id, designation in aircrafts:
         if random.random() < 0.20:
-            cursor.execute("UPDATE Aircraft SET status = 'operational' WHERE id = ?", (a_id,))
-            logger.info(f"🔧 Aircraft {designation} maintenance COMPLETE.")
-            create_notification(conn, "system", "Maintenance Complete", f"Aircraft {designation} is now back in service.")
+            # Find the base of the aircraft
+            cursor.execute("SELECT currentBaseId FROM Aircraft WHERE id = ?", (a_id,))
+            base_res = cursor.fetchone()
+            if base_res:
+                base_id = base_res[0]
+                # Consume a spare part if available
+                cursor.execute("""
+                    UPDATE WarehouseItem 
+                    SET currentStock = MAX(0, currentStock - 1) 
+                    WHERE baseId = ? AND category = 'parts' AND currentStock > 0
+                """, (base_id,))
+                
+                cursor.execute("UPDATE Aircraft SET status = 'operational' WHERE id = ?", (a_id,))
+                conn.commit()
+                logger.info(f"🔧 Aircraft {designation} maintenance COMPLETE at {base_id}. Spare part consumed.")
+                create_notification(conn, "system", "Maintenance Complete", f"Aircraft {designation} is now back in service at {base_id}. Component replaced.")
     
     conn.commit()
 
