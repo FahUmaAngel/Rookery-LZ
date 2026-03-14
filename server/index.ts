@@ -105,6 +105,16 @@ app
             orderBy: { startTime: 'asc' },
         });
     })
+    .get('/api/cyber-threats', async () => {
+        return await prisma.cyberThreat.findMany({
+            orderBy: { detectedAt: 'desc' },
+        });
+    })
+    .get('/api/notifications', async () => {
+        return await prisma.notification.findMany({
+            orderBy: { timestamp: 'desc' },
+        });
+    })
     .get('/api/incidents/:id/analysis', async ({ params: { id } }) => {
         const incident = await prisma.incident.findUnique({
             where: { id: parseInt(id) },
@@ -348,6 +358,24 @@ app
         await seedDatabase(prisma);
 
         return { status: 'ok', message: 'Simulation reset to initial state' };
+    })
+    .patch('/api/notifications/:id/read', async ({ params: { id } }) => {
+        return await prisma.notification.update({
+            where: { id },
+            data: { read: true },
+        });
+    })
+    .post('/api/notifications/read-all', async () => {
+        await prisma.notification.updateMany({
+            data: { read: true },
+        });
+        return { status: 'ok' };
+    })
+    .delete('/api/notifications/:id', async ({ params: { id } }) => {
+        await prisma.notification.delete({
+            where: { id },
+        });
+        return { status: 'ok' };
     })
 
     .listen(3002);

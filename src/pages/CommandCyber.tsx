@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/Navbar";
 import { aiCommandService } from "@/lib/ai";
+import { api } from "@/lib/api";
 import { 
-  mockCyberThreats, mockAuditLog,
+  mockAuditLog,
   type CyberThreat, type ThreatSeverity, type ThreatStatus,
   CYBER_THREAT_SEVERITY_COLOR
 } from "@/data/cyberData";
@@ -69,11 +70,26 @@ function ThreatRow({ threat, onAnalyze }: { threat: CyberThreat; onAnalyze: (t: 
 }
 
 export default function CommandCyber() {
-  const [threats, setThreats] = useState<CyberThreat[]>(mockCyberThreats);
+  const [threats, setThreats] = useState<CyberThreat[]>([]);
   const [selectedThreat, setSelectedThreat] = useState<CyberThreat | null>(null);
   const [aiAnalysis, setAiAnalysis] = useState<any>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [filter, setFilter] = useState<ThreatSeverity | "all">("all");
+
+  const fetchThreats = useCallback(async () => {
+    try {
+      const data = await api.getCyberThreats();
+      setThreats(data);
+    } catch (error) {
+      console.error("Failed to fetch cyber threats:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchThreats();
+    const interval = setInterval(fetchThreats, 10000);
+    return () => clearInterval(interval);
+  }, [fetchThreats]);
 
   const critical = threats.filter(t => t.severity === "critical" && t.status === "active").length;
   const high = threats.filter(t => t.severity === "high" && t.status === "active").length;

@@ -72,6 +72,28 @@ model Incident {
   createdAt   DateTime @default(now())
 }
 
+model CyberThreat {
+  id           String   @id @default(uuid())
+  type         String   // intrusion, ddos, phishing, malware, reconnaissance, jamming
+  severity     String   // low, medium, high, critical
+  status       String   // active, mitigated, investigating
+  targetBaseId String?
+  targetSystem String
+  sourceIP     String
+  detectedAt   DateTime @default(now())
+  title        String
+  description  String
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  type      String   // shipment, incident, system, security
+  title     String
+  message   String
+  timestamp DateTime @default(now())
+  read      Boolean  @default(false)
+}
+
 model WarehouseItem {
   id               Int       @id @default(autoincrement())
   baseId           String

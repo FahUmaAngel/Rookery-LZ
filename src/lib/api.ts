@@ -12,6 +12,17 @@ export const api = {
     getIncidents: () => fetch(`${API_URL}/incidents`).then(res => res.json()),
     getWarehouse: () => fetch(`${API_URL}/warehouse`).then(res => res.json()),
     getSchedule: () => fetch(`${API_URL}/schedule`).then(res => res.json()),
+    getCyberThreats: () => fetch(`${API_URL}/cyber-threats`).then(res => res.json()),
+    getNotifications: () => fetch(`${API_URL}/notifications`).then(res => res.json()),
+
+    markNotificationRead: (id: string) =>
+        fetch(`${API_URL}/notifications/${id}/read`, { method: 'PATCH' }).then(res => res.json()),
+
+    markAllNotificationsRead: () =>
+        fetch(`${API_URL}/notifications/read-all`, { method: 'POST' }).then(res => res.json()),
+
+    clearNotification: (id: string) =>
+        fetch(`${API_URL}/notifications/${id}`, { method: 'DELETE' }).then(res => res.json()),
 
     updateAirbase: (id: string, data: Partial<any>) =>
         fetch(`${API_URL}/airbases/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(res => res.json()),
