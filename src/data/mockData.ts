@@ -13,6 +13,13 @@ export interface Airbase {
   aircraftCount: number;
   maintenanceCount: number;
   personnelCount: number;
+  personnelCapacity: number;
+  // Derived crew breakdown fields (computed by server)
+  lineCrewCount?: number;        // 3 men per operational aircraft
+  maintenanceCrewCount?: number;  // 5 men per maintenance, 8 per grounded
+  deployedPersonnel?: number;     // lineCrewCount + maintenanceCrewCount
+  availablePersonnel?: number;    // personnelCount - deployedPersonnel
+  groundedCrewCount?: number;     // 8 men per grounded aircraft
   runwayStatus: "open" | "limited" | "closed";
   incomingAircraft: number;
   outgoingAircraft: number;
@@ -90,6 +97,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 12,
     maintenanceCount: 2,
     personnelCount: 450,
+    personnelCapacity: 600,
     runwayStatus: "open",
     incomingAircraft: 3,
     outgoingAircraft: 1,
@@ -105,6 +113,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 10,
     maintenanceCount: 1,
     personnelCount: 380,
+    personnelCapacity: 600,
     runwayStatus: "open",
     incomingAircraft: 2,
     outgoingAircraft: 2,
@@ -120,6 +129,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 5,
     maintenanceCount: 3,
     personnelCount: 180,
+    personnelCapacity: 250,
     runwayStatus: "limited",
     incomingAircraft: 1,
     outgoingAircraft: 0,
@@ -135,6 +145,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 4,
     maintenanceCount: 0,
     personnelCount: 120,
+    personnelCapacity: 250,
     runwayStatus: "open",
     incomingAircraft: 0,
     outgoingAircraft: 1,
@@ -150,6 +161,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 2,
     maintenanceCount: 0,
     personnelCount: 45,
+    personnelCapacity: 80,
     runwayStatus: "open",
     incomingAircraft: 1,
     outgoingAircraft: 0,
@@ -165,6 +177,7 @@ export const airbases: Airbase[] = [
     aircraftCount: 0,
     maintenanceCount: 0,
     personnelCount: 0,
+    personnelCapacity: 80,
     runwayStatus: "closed",
     incomingAircraft: 0,
     outgoingAircraft: 0,

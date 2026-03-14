@@ -23,6 +23,7 @@ async function main() {
                 runwayStatus: base.runwayStatus,
                 fuelLevel: base.fuelLevel,
                 personnelCount: base.personnelCount,
+                personnelCapacity: base.personnelCapacity,
             },
         });
     }

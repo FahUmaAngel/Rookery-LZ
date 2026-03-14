@@ -294,20 +294,51 @@ export default function CommandRoadBase() {
                   <StatusBadge status={base.status} />
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 mb-3">
+                <div className="grid grid-cols-4 gap-2 mb-3">
                   <div className="text-center p-2 rounded bg-secondary">
                     <div className="font-mono text-lg font-bold text-foreground">{base.aircraftCount}</div>
                     <div className="font-mono text-[8px] text-muted-foreground tracking-widest">AIRCRAFT</div>
                   </div>
                   <div className="text-center p-2 rounded bg-secondary">
-                    <div className="font-mono text-lg font-bold text-foreground">{base.personnelCount}</div>
+                    <div className="font-mono text-lg font-bold text-foreground">
+                      {base.personnelCount}<span className="text-[10px] text-muted-foreground">/{base.personnelCapacity || 80}</span>
+                    </div>
                     <div className="font-mono text-[8px] text-muted-foreground tracking-widest">PERSONNEL</div>
+                  </div>
+                  <div className="text-center p-2 rounded bg-secondary">
+                    <div className="font-mono text-lg font-bold text-amber-400">{base.deployedPersonnel || 0}</div>
+                    <div className="font-mono text-[8px] text-muted-foreground tracking-widest">DEPLOYED</div>
                   </div>
                   <div className="text-center p-2 rounded bg-secondary">
                     <div className="font-mono text-lg font-bold text-foreground">{base.fuelLevel}%</div>
                     <div className="font-mono text-[8px] text-muted-foreground tracking-widest">FUEL</div>
                   </div>
                 </div>
+
+                {/* Crew Allocation Bar */}
+                {base.personnelCount > 0 && (() => {
+                  const cap = base.personnelCapacity || 80;
+                  const lc = base.lineCrewCount || 0;
+                  const mc = base.maintenanceCrewCount || 0;
+                  const gc = base.groundedCrewCount || 0;
+                  const avail = base.availablePersonnel || 0;
+                  return (
+                    <div className="mb-3">
+                      <div className="h-1.5 rounded-full bg-secondary overflow-hidden flex">
+                        {lc > 0 && <div className="h-full bg-blue-500/70" style={{ width: `${(lc/cap)*100}%` }} />}
+                        {mc > 0 && <div className="h-full bg-amber-500/70" style={{ width: `${(mc/cap)*100}%` }} />}
+                        {gc > 0 && <div className="h-full bg-red-500/70" style={{ width: `${(gc/cap)*100}%` }} />}
+                        {avail > 0 && <div className="h-full bg-green-500/30" style={{ width: `${(avail/cap)*100}%` }} />}
+                      </div>
+                      <div className="flex gap-2 mt-1 flex-wrap">
+                        {lc > 0 && <span className="font-mono text-[7px] text-blue-400">● {lc} LINE</span>}
+                        {mc > 0 && <span className="font-mono text-[7px] text-amber-400">● {mc} MAINT</span>}
+                        {gc > 0 && <span className="font-mono text-[7px] text-red-400">● {gc} SPEC</span>}
+                        <span className="font-mono text-[7px] text-green-400/70">● {avail} AVAIL</span>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div className="flex gap-2">
                   <button 

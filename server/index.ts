@@ -39,14 +39,30 @@ app
                 fuelLevel = Math.round((current / max) * 100);
             }
 
+            // Crew breakdown: military-style personnel allocation
+            const operationalAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'operational').length;
+            const maintenanceAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length;
+            const groundedAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'grounded').length;
+
+            const lineCrewCount = operationalAircraft * 3;        // 3 men per operational aircraft (line crew / driftgrupp)
+            const maintenanceCrewCount = maintenanceAircraft * 5;  // 5 men per maintenance aircraft (verkstadsgrupp)
+            const groundedCrewCount = groundedAircraft * 8;        // 8 men per grounded aircraft (specialist team)
+            const deployedPersonnel = lineCrewCount + maintenanceCrewCount + groundedCrewCount;
+            const availablePersonnel = Math.max(0, base.personnelCount - deployedPersonnel);
+
             return {
                 ...base,
                 coordinates: { x: base.coordX, y: base.coordY },
                 aircraftCount: base.aircraftAtBase.length,
-                maintenanceCount: base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length,
+                maintenanceCount: maintenanceAircraft,
                 incomingAircraft: base.aircraftTarget.length,
                 outgoingAircraft: base.aircraftAtBase.filter((a: any) => !!a.targetBaseId).length,
                 fuelLevel,
+                lineCrewCount,
+                maintenanceCrewCount,
+                groundedCrewCount,
+                deployedPersonnel,
+                availablePersonnel,
             };
         });
     })
@@ -77,14 +93,30 @@ app
             fuelLevel = Math.round((current / max) * 100);
         }
 
+        // Crew breakdown: military-style personnel allocation
+        const operationalAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'operational').length;
+        const maintenanceAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length;
+        const groundedAircraft = base.aircraftAtBase.filter((a: any) => a.status === 'grounded').length;
+
+        const lineCrewCount = operationalAircraft * 3;
+        const maintenanceCrewCount = maintenanceAircraft * 5;
+        const groundedCrewCount = groundedAircraft * 8;
+        const deployedPersonnel = lineCrewCount + maintenanceCrewCount + groundedCrewCount;
+        const availablePersonnel = Math.max(0, base.personnelCount - deployedPersonnel);
+
         return {
             ...base,
             coordinates: { x: base.coordX, y: base.coordY },
             aircraftCount: base.aircraftAtBase.length,
-            maintenanceCount: base.aircraftAtBase.filter((a: any) => a.status === 'maintenance').length,
+            maintenanceCount: maintenanceAircraft,
             incomingAircraft: base.aircraftTarget.length,
             outgoingAircraft: base.aircraftAtBase.filter((a: any) => !!a.targetBaseId).length,
             fuelLevel,
+            lineCrewCount,
+            maintenanceCrewCount,
+            groundedCrewCount,
+            deployedPersonnel,
+            availablePersonnel,
         };
     })
     .get('/api/aircraft', async () => {

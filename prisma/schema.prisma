@@ -17,7 +17,8 @@ model Airbase {
   coordY         Float
   runwayStatus   String // Enum: open, limited, closed
   fuelLevel      Int             @default(100)
-  personnelCount Int             @default(0)
+  personnelCount    Int             @default(0)
+  personnelCapacity Int             @default(500)
   aircraftAtBase Aircraft[]      @relation("CurrentBase")
   aircraftTarget Aircraft[]      @relation("TargetBase")
   incidents      Incident[]
@@ -33,9 +34,9 @@ model Aircraft {
   squad          String?
   status         String // Enum: operational, maintenance, in-transit, grounded
   currentBaseId  String
-  currentBase    Airbase         @relation("CurrentBase", fields: [currentBaseId], references: [id])
+  currentBase    Airbase         @relation("CurrentBase", fields: [currentBaseId], references: [id], onDelete: Cascade)
   targetBaseId   String?
-  targetBase     Airbase?        @relation("TargetBase", fields: [targetBaseId], references: [id])
+  targetBase     Airbase?        @relation("TargetBase", fields: [targetBaseId], references: [id], onDelete: SetNull)
   flightHours    Float           @default(0)
   operationalHourLimit Float     @default(4000)
   maintenanceEta DateTime?
@@ -46,7 +47,7 @@ model Aircraft {
 model AircraftComponent {
   id                   String   @id
   aircraftId           String
-  aircraft             Aircraft @relation(fields: [aircraftId], references: [id])
+  aircraft             Aircraft @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
   name                 String
   flightHours          Float    @default(0)
   operationalHourLimit Float    @default(4000)
@@ -56,7 +57,7 @@ model AircraftComponent {
 model ComponentAnomaly {
   id          Int               @id @default(autoincrement())
   componentId String            @unique
-  component   AircraftComponent @relation(fields: [componentId], references: [id])
+  component   AircraftComponent @relation(fields: [componentId], references: [id], onDelete: Cascade)
   description String
   source      String
 }
@@ -64,7 +65,7 @@ model ComponentAnomaly {
 model Incident {
   id          Int      @id @default(autoincrement())
   baseId      String
-  base        Airbase  @relation(fields: [baseId], references: [id])
+  base        Airbase  @relation(fields: [baseId], references: [id], onDelete: Cascade)
   title       String
   description String
   severity    String // Enum: low, medium, high, critical
@@ -75,7 +76,7 @@ model Incident {
 model WarehouseItem {
   id               Int       @id @default(autoincrement())
   baseId           String
-  base             Airbase   @relation(fields: [baseId], references: [id])
+  base             Airbase   @relation(fields: [baseId], references: [id], onDelete: Cascade)
   name             String
   category         String // Enum: fuel, weapons, repair, personnel, general
   currentStock     Int       @default(0)
@@ -88,9 +89,9 @@ model WarehouseItem {
 model ScheduleEvent {
   id          Int      @id @default(autoincrement())
   baseId      String
-  base        Airbase  @relation(fields: [baseId], references: [id])
+  base        Airbase  @relation(fields: [baseId], references: [id], onDelete: Cascade)
   aircraftId  String?
-  aircraft    Aircraft? @relation(fields: [aircraftId], references: [id])
+  aircraft    Aircraft? @relation(fields: [aircraftId], references: [id], onDelete: SetNull)
   title       String
   type        String // Enum: arrival, departure, maintenance, delivery, exercise
   startTime   DateTime

@@ -41,6 +41,8 @@ export default function CommandBases() {
                 <TableHead className="font-mono text-[10px] tracking-widest text-muted-foreground text-center">AIRCRAFT</TableHead>
                 <TableHead className="font-mono text-[10px] tracking-widest text-muted-foreground text-center">MAINT.</TableHead>
                 <TableHead className="font-mono text-[10px] tracking-widest text-muted-foreground text-center">PERSONNEL</TableHead>
+                <TableHead className="font-mono text-[10px] tracking-widest text-muted-foreground text-center">CAPACITY</TableHead>
+                <TableHead className="font-mono text-[10px] tracking-widest text-muted-foreground text-center">DEPLOYED</TableHead>
                 <TableHead className="font-mono text-[10px] tracking-widest text-muted-foreground text-center">RUNWAY</TableHead>
                 <TableHead className="font-mono text-[10px] tracking-widest text-muted-foreground text-center">FUEL</TableHead>
               </TableRow>
@@ -67,6 +69,23 @@ export default function CommandBases() {
                     <TableCell className="text-center font-mono text-xs text-foreground">{base.aircraftCount || 0}</TableCell>
                     <TableCell className="text-center font-mono text-xs text-foreground">{base.maintenanceCount || 0}</TableCell>
                     <TableCell className="text-center font-mono text-xs text-foreground">{base.personnelCount}</TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex flex-col items-center">
+                        <span className={cn("font-mono text-xs font-bold",
+                          (base.personnelCapacity && base.personnelCount / base.personnelCapacity > 0.9) ? "text-tactical-red" :
+                          (base.personnelCapacity && base.personnelCount / base.personnelCapacity > 0.7) ? "text-tactical-amber" : "text-tactical-green"
+                        )}>
+                          {base.personnelCapacity ? `${Math.round((base.personnelCount / base.personnelCapacity) * 100)}%` : '—'}
+                        </span>
+                        <span className="font-mono text-[8px] text-muted-foreground">of {base.personnelCapacity || '—'}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex flex-col items-center">
+                        <span className="font-mono text-xs font-bold text-amber-400">{(base as any).deployedPersonnel || 0}</span>
+                        <span className="font-mono text-[8px] text-green-400/70">{(base as any).availablePersonnel || base.personnelCount} avail</span>
+                      </div>
+                    </TableCell>
                     <TableCell className="text-center"><StatusBadge status={base.runwayStatus as any} /></TableCell>
                     <TableCell className={cn("text-center font-mono text-xs font-bold", fuelColor)}>{base.fuelLevel}%</TableCell>
                   </TableRow>
