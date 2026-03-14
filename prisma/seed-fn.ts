@@ -1,4 +1,5 @@
 import { airbases, aircraft, incidents, warehouseItems, scheduleEvents } from '../src/data/mockData';
+import { mockCyberThreats } from '../src/data/cyberData';
 
 export async function seedDatabase(prisma: any) {
     // 1. Seed Airbases
@@ -124,6 +125,24 @@ export async function seedDatabase(prisma: any) {
                 description: event.description,
                 location: event.location || null,
                 flightNumber: event.flightNumber || null,
+            },
+        });
+    }
+
+    // 6. Seed Cyber Threats
+    for (const ct of mockCyberThreats) {
+        await prisma.cyberThreat.create({
+            data: {
+                id: ct.id,
+                type: ct.type,
+                severity: ct.severity,
+                status: ct.status,
+                targetBaseId: ct.targetBaseId,
+                targetSystem: ct.targetSystem,
+                sourceIP: ct.sourceIP,
+                detectedAt: new Date(ct.detectedAt),
+                title: ct.title,
+                description: ct.description,
             },
         });
     }
