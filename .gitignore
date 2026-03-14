@@ -5,3 +5,4 @@ dev.db-journal
 /src/generated/prisma
 dist
 .vercel
+prisma/dev.db
