@@ -14,6 +14,7 @@ import CommandIncidents from "./pages/CommandIncidents";
 import CommandCyber from "./pages/CommandCyber";
 import CommandAuditLog from "./pages/CommandAuditLog";
 import LocalBase from "./pages/LocalBase";
+import LocalAircraft from "./pages/LocalAircraft";
 import LocalSchedule from "./pages/LocalSchedule";
 import LocalWarehouse from "./pages/LocalWarehouse";
 import LocalEmergency from "./pages/LocalEmergency";
@@ -37,6 +38,7 @@ const App = () => (
             <Route path="/command/audit" element={<CommandAuditLog />} />
             <Route path="/command/incidents" element={<CommandIncidents />} />
             <Route path="/base/:id" element={<LocalBase />} />
+            <Route path="/base/:id/aircraft" element={<LocalAircraft />} />
             <Route path="/base/:id/schedule" element={<LocalSchedule />} />
             <Route path="/base/:id/warehouse" element={<LocalWarehouse />} />
             <Route path="/base/:id/emergency" element={<LocalEmergency />} />

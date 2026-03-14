@@ -19,7 +19,7 @@ app
         const bases = await prisma.airbase.findMany({
             include: {
                 aircraftAtBase: {
-                    include: { components: true }
+                    include: { components: { include: { anomaly: true } } }
                 },
                 aircraftTarget: true,
                 incidents: true,
@@ -55,7 +55,7 @@ app
             where: { id },
             include: {
                 aircraftAtBase: {
-                    include: { components: true }
+                    include: { components: { include: { anomaly: true } } }
                 },
                 aircraftTarget: true,
                 incidents: true,
@@ -89,7 +89,7 @@ app
     })
     .get('/api/aircraft', async () => {
         return await prisma.aircraft.findMany({
-            include: { components: true },
+            include: { components: { include: { anomaly: true } } },
         });
     })
     .get('/api/incidents', async () => {
@@ -302,7 +302,7 @@ app
         const aircraft = await prisma.aircraft.update({
             where: { id },
             data,
-            include: { components: true },
+            include: { components: { include: { anomaly: true } } },
         });
         return aircraft;
     })

@@ -30,6 +30,7 @@ model Aircraft {
   type           String
   designation    String          @unique
   role           String
+  squad          String?
   status         String // Enum: operational, maintenance, in-transit, grounded
   currentBaseId  String
   currentBase    Airbase         @relation("CurrentBase", fields: [currentBaseId], references: [id])
@@ -49,6 +50,15 @@ model AircraftComponent {
   name                 String
   flightHours          Float    @default(0)
   operationalHourLimit Float    @default(4000)
+  anomaly              ComponentAnomaly?
+}
+
+model ComponentAnomaly {
+  id          Int               @id @default(autoincrement())
+  componentId String            @unique
+  component   AircraftComponent @relation(fields: [componentId], references: [id])
+  description String
+  source      String
 }
 
 model Incident {
