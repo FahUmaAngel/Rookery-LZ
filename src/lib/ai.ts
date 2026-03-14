@@ -40,14 +40,20 @@ async function callOpenRouter(systemPrompt: string, userPrompt: string) {
 
 export const aiCommandService = {
   suggestRelocation: async (baseName: string, contextMap: any[]) => {
-    const sysPrompt = `You are a military tactical AI assistant. Suggest a new relocation coordinate for a Swedish Road Base (VäBAS) in a safe zone. 
-    Analyze the current bases context to avoid being too close to other bases or potential threats. 
+    const sysPrompt = `You are a military tactical AI assistant for the Swedish Air Force (Flygvapnet). Suggest a new relocation coordinate for a Swedish Road Base (VäBAS) in a safe zone.
+    When choosing a location, consider ALL of these factors:
+    1. LOGISTICS ACCESS — proximity to supply depots or main bases for equipment and personnel transport
+    2. ROAD QUALITY — the road must be wide enough (~17m for Gripen), straight for 800m+, and in good condition
+    3. CIVILIAN IMPACT — avoid populated towns, residential areas, and sensitive "do-not-disturb" zones
+    4. CONCEALMENT — prefer areas with natural forest/terrain cover for camouflage netting
+    5. THREAT EXPOSURE — maintain safe distance from borders, coastlines, and known threat axes
+    6. BASE DISPERSAL — optimal spacing from other friendly bases (30-80km ideal)
     Output ONLY JSON in format: 
     { 
       "location": "String mapping (e.g. 59°19'46N 18°04'07E, deep forest highway, etc)", 
       "x": number (a map coordinate X roughly between 150 and 300 representing geography west-east),
       "y": number (a map coordinate Y roughly between 50 and 420 representing geography north-south),
-      "reason": "Short tactical reasoning" 
+      "reason": "Short tactical reasoning covering the key factors considered" 
     }`;
     const prompt = `Suggest relocation for '${baseName}'. Current bases map context: ${JSON.stringify(contextMap)}`;
     return callOpenRouter(sysPrompt, prompt);
@@ -134,6 +140,37 @@ export const aiCommandService = {
     }
     If there are no critical alerts or specific postures needed, return empty arrays.`;
     const prompt = `Analyze schedule for base: '${baseName}'. Schedule data: ${JSON.stringify(schedule)}`;
+    return callOpenRouter(sysPrompt, prompt);
+  },
+
+  assessSiteSuitability: async (locationName: string, coords: { x: number; y: number }, existingBases: any[]) => {
+    const sysPrompt = `You are a military site-assessment AI for the Swedish Air Force (Flygvapnet) Road Base (VäBAS) programme.
+You must evaluate a candidate road-base location and score it on 6 factors. Each factor is scored 0-100.
+The 6 factors are:
+1. "Road Width & Quality" — Is the road straight enough (800 m+), wide enough (~17 m for Gripen wingspan + margins), and in good condition?
+2. "Logistics Access" — How easy is it to deliver fuel, ordnance, spare parts, and rotate personnel? Proximity to supply bases or rail/port.
+3. "Civilian Disturbance" — How far is the site from towns, villages, hospitals, schools? Higher score = less disturbance.
+4. "Concealment & Cover" — Does the surrounding terrain (forest, terrain features) support camouflage netting and reduce satellite/aerial visibility?
+5. "Threat Exposure" — Distance from borders, coastline, and likely threat approach corridors. Higher score = safer.
+6. "Base Dispersal" — Is the spacing relative to other friendly bases optimal (30-80 km ideal)? Too close = clustering risk, too far = logistic strain.
+
+Compute an overall weighted score (average of all 6). Determine a verdict: SUITABLE (>=70), MARGINAL (40-69), UNSUITABLE (<40).
+
+Output ONLY valid JSON in this exact format:
+{
+  "overallScore": number,
+  "verdict": "SUITABLE" | "MARGINAL" | "UNSUITABLE",
+  "factors": [
+    { "name": "Road Width & Quality", "score": number, "detail": "1-sentence explanation" },
+    { "name": "Logistics Access", "score": number, "detail": "1-sentence explanation" },
+    { "name": "Civilian Disturbance", "score": number, "detail": "1-sentence explanation" },
+    { "name": "Concealment & Cover", "score": number, "detail": "1-sentence explanation" },
+    { "name": "Threat Exposure", "score": number, "detail": "1-sentence explanation" },
+    { "name": "Base Dispersal", "score": number, "detail": "1-sentence explanation" }
+  ],
+  "recommendation": "1-2 sentence tactical recommendation for the commander"
+}`;
+    const prompt = `Assess site suitability for a new Road Base at location: "${locationName}" (map coordinates x=${coords.x}, y=${coords.y}). Existing bases in the network: ${JSON.stringify(existingBases.map(b => ({ name: b.name, location: b.location, level: b.level, x: b.coordinates?.x || b.coordX, y: b.coordinates?.y || b.coordY })))}`;
     return callOpenRouter(sysPrompt, prompt);
   }
 };

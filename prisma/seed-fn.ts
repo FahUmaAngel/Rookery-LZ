@@ -15,6 +15,7 @@ export async function seedDatabase(prisma: any) {
                 runwayStatus: base.runwayStatus,
                 fuelLevel: base.fuelLevel,
                 personnelCount: base.personnelCount,
+                personnelCapacity: base.personnelCapacity,
             },
             create: {
                 id: base.id,
@@ -27,6 +28,7 @@ export async function seedDatabase(prisma: any) {
                 runwayStatus: base.runwayStatus,
                 fuelLevel: base.fuelLevel,
                 personnelCount: base.personnelCount,
+                personnelCapacity: base.personnelCapacity,
             },
         });
     }
@@ -39,6 +41,7 @@ export async function seedDatabase(prisma: any) {
                 type: ac.type,
                 designation: ac.designation,
                 role: ac.role,
+                squad: ac.squad || null,
                 status: ac.status,
                 currentBaseId: ac.currentBaseId,
                 targetBaseId: ac.targetBaseId || null,
@@ -51,6 +54,7 @@ export async function seedDatabase(prisma: any) {
                 type: ac.type,
                 designation: ac.designation,
                 role: ac.role,
+                squad: ac.squad || null,
                 status: ac.status,
                 currentBaseId: ac.currentBaseId,
                 targetBaseId: ac.targetBaseId || null,
@@ -63,6 +67,14 @@ export async function seedDatabase(prisma: any) {
                         name: comp.name,
                         flightHours: comp.flightHours,
                         operationalHourLimit: comp.operationalHourLimit,
+                        ...(comp.anomaly ? {
+                            anomaly: {
+                                create: {
+                                    description: comp.anomaly.description,
+                                    source: comp.anomaly.source
+                                }
+                            }
+                        } : {})
                     })),
                 },
             },
