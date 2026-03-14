@@ -13,6 +13,7 @@ import CommandRoadBase from "./pages/CommandRoadBase";
 import CommandIncidents from "./pages/CommandIncidents";
 import CommandCyber from "./pages/CommandCyber";
 import CommandAuditLog from "./pages/CommandAuditLog";
+import CommandAirTraffic from "./pages/CommandAirTraffic";
 import LocalBase from "./pages/LocalBase";
 import LocalAircraft from "./pages/LocalAircraft";
 import LocalSchedule from "./pages/LocalSchedule";
@@ -37,6 +38,7 @@ const App = () => (
             <Route path="/command/cyber" element={<CommandCyber />} />
             <Route path="/command/audit" element={<CommandAuditLog />} />
             <Route path="/command/incidents" element={<CommandIncidents />} />
+            <Route path="/command/air-traffic" element={<CommandAirTraffic />} />
             <Route path="/base/:id" element={<LocalBase />} />
             <Route path="/base/:id/aircraft" element={<LocalAircraft />} />
             <Route path="/base/:id/schedule" element={<LocalSchedule />} />
